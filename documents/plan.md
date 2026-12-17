@@ -197,9 +197,9 @@ The 3001 is a 2001 with more RAM. The 4001, a prototype, adds a 15K ROM with BAS
 
 Each step ends with something that can be seen and checked, and goes in as its own pull request. When a step is finished, its name is changed from bold to bold italic (`**The skeleton**` becomes `***The skeleton***`), and the date and the pull request go in `documents/status.md`.
 
-1. **The skeleton** : the environment, hardware layer, runtime and `control` copied from the DAI, renamed, building for the board and the PC ; an empty `cybervision` app showing a test pattern of the 64 x 32 cells in the four colours, on both. The ROM built in.
-2. **The CPU** : the COMX's 1802 moved in as `cpu1802`, its debugger on the DAI's platform layer ; the opcode tests ; the speed on the board.
-3. **The machine** : the memory map, reset, the display, the frame. The ROM runs : "CYBERVISION" on the screen, the motor on, waiting for a tape. `documents/rom.md` : the ROM explained (from the Information Center's commented disassembly, read).
+1. ***The skeleton*** : the environment, hardware layer, runtime and `control` copied from the DAI, renamed, building for the board and the PC ; an empty `cybervision` app showing a test pattern of the 64 x 32 cells in the four colours, on both. The ROM built in.
+2. ***The CPU*** : the COMX's 1802 moved in as `cpu1802`, its debugger on the DAI's platform layer ; the opcode tests ; the speed on the board.
+3. **The machine** : the memory map, reset, the display, the frame. The ROM runs : "CYBERVISION" on the screen, the motor on, waiting for a tape. The ROM explained : `documents/rom.asm` (done with step 2).
 4. **The keypads** : the PC keys, Caps Lock, gamepads. What the ROM does with keys, without a tape, is seen working.
 5. **The debugger** on F10, `-headless`, `-debug`, `control.py` (type, screen, ready, regs, peek, poke, reset, shot).
 6. **cvtape.py** : `.wav` to `.cvt`, the three tapes decoded, their bytes checked (the ROM's own checksum, if it has one), `documents/tapeformat.md`.

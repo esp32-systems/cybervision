@@ -8,7 +8,8 @@ Written 17th December 2026. The plan is `documents/plan.md` ; its order of work 
 | --- | --- | --- |
 | - | The plan and this file, the ROM in `roms/`, `cybersettes.pdf` | 17th December 2026, PR #1 |
 | - | `documents/cybersettes.pdf` : the 40 Cybersettes from the 1978 Montgomery Ward catalogue, the Introductory Cybersette's eight programs, five screens and both catalogue pages | 17th December 2026 |
-| 1 | The skeleton (the board check still to do), and the board build's fix with `documents/4001.md` | 17th December 2026, PRs #2, #3 |
+| 1 | The skeleton, the board build's fix, `documents/4001.md` ; checked on the board | 17th December 2026, PRs #2, #3 |
+| 2 | The 1802, its tests and debugger ; the ROM disassembled (`rom.asm`) ; the 4001 specification. On the board : the title screen, the 1802 flat out at 28 times the real speed | 17th December 2026, PR #4 |
 
 The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybervision` is its checkout.
 
