@@ -8,15 +8,25 @@ Written 17th December 2026. The plan is `documents/plan.md` ; its order of work 
 | --- | --- | --- |
 | - | The plan and this file, the ROM in `roms/`, `cybersettes.pdf` | 17th December 2026, PR #1 |
 | - | `documents/cybersettes.pdf` : the 40 Cybersettes from the 1978 Montgomery Ward catalogue, the Introductory Cybersette's eight programs, five screens and both catalogue pages | 17th December 2026 |
-| 1 | The skeleton (the board check still to do), and the board build's fix with `documents/4001.md` | 17th December 2026, PRs #2, #3 |
+| 1 | The skeleton, the board build's fix, `documents/4001.md` ; checked on the board | 17th December 2026, PRs #2, #3 |
+| 2 | The 1802, its tests and debugger ; the ROM disassembled (`rom.asm`) ; the 4001 specification. On the board : the title screen, the 1802 flat out at 28 times the real speed | 17th December 2026, PR #4 |
+| 3 | The machine : `cvvideo`, `cv` (memory, reset, frame, I/O) ; the 4001 specification amended | 17th December 2026, PR #5 |
 
 The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybervision` is its checkout.
 
 ## Where it stopped (17th December 2026)
 
-Step 1 (the skeleton) is merged, to be checked on the board. Step 2 (the 1802) is written and tested on the PC, on branch `cpu1802`, with the ROM's disassembly. Next : its PR, then step 3, the machine (cvvideo and cv : keypads and tape on the EF lines).
+Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3, the machine, is on branch `machine`. Next : step 4, the keypads.
 
-## Step 2 (in progress, branch `cpu1802`)
+## Step 3 (done, branch `machine`)
+
+- `cvvideo` : the display, $0800-$0FFF as 64 x 32 cells of 2 x 3 blocks, the cells written drawn at the end of each frame. Emma 02's colours for now.
+- `cv` : `cv_machine.c` (the memory map, the ROM at $0000 from reset until the first fetch from $8000 up, unmapped reads $FF, 60 frames of 5,244 machine cycles, Q as the motor) and `cv_io.c` (INP 1 / INP 2 and EF2 / EF3 for steps 4 and 7 ; any other port logged the first time it is used).
+- The app is the DAI's main loop over `CVRunFrame`. The ROM shows CYBERVISION, starts the motor and waits for a tape, which is logged. PC checked ; board compiled.
+- The reset question (plan 3.2) is settled the DAI's way, the ROM mirrored at $0000 ; the real circuit is still unknown.
+- `documents/4001.md` : the specification amended (text or graphics by `OUT 2` / `OUT 1`, no overlay ; text bytes with the colour in bits 7-6 and 6-bit ASCII).
+
+## Step 2 (done, PR #4)
 
 - `source/components/cpu1802` : the COMX's 1802 (`cpu_execute.h`, the instructions unchanged), with the DAI's breakpoints and `CPUStopExecution`, `$68` a NOP. The disassembler (`src/cpu_disassemble.c`, the COMX's, given a reader ; SCRT's CALL / RETN only if set up), and the DAI's debugger on F10 with the 1802's registers (R0-RF, P highlighted, X marked ; D DF P X T IE Q EF INT IDLE ; M(R(X))). F8 steps over a SEP to another register.
 - `test/` : `make` runs 336 checks of every opcode against the data sheet (all 256 run) : all pass.

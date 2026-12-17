@@ -1,0 +1,43 @@
+// *******************************************************************************************
+// *******************************************************************************************
+//
+//      Name :      cv_module.h
+//      Purpose :   The Cybervision 2001 : the machine.
+//      Date :      17th December 2026
+//      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
+//
+// *******************************************************************************************
+// *******************************************************************************************
+
+#pragma once
+
+#include <stdint.h>
+#include <stdbool.h>
+
+#define CV_ROM_SIZE         (1024)
+#define CV_RAM_SIZE         (0x1000)                                                // $0000-$0FFF, the screen included
+#define CV_CLOCK_HZ         (2517480)                                               // The CPU's clock (Emma 02's figure)
+#define CV_FRAME_RATE       (60)                                                    // NTSC
+#define CV_FRAME_CYCLES     (CV_CLOCK_HZ / 8 / CV_FRAME_RATE)                       // Machine cycles a frame : 5,244
+
+//
+//      The machine (cv_machine.c)
+//
+bool CVInitialise(const uint8_t *rom,uint32_t romSize);                             // false if the ROM is wrong
+void CVReset(void);                                                                 // As at power on : RAM cleared
+void CVRunFrame(void);                                                              // A 60th of a second
+uint8_t CVRead(uint16_t address);                                                   // As the CPU sees it
+void CVWrite(uint16_t address,uint8_t data);
+uint8_t *CVGetRAM(void);
+bool CVMotor(void);                                                                 // The tape's motor (Q)
+bool CVIsWaitingForTape(void);                                                      // The ROM's loader, waiting for a byte
+bool CVIsWaitingForKey(void);                                                       // The ROM, waiting for a key
+const char *CVInfo(void);                                                           // A line for the debugger
+
+//
+//      The I/O (cv_io.c)
+//
+void CVIOReset(void);
+uint8_t CVInput(int port);                                                          // INP 1-7
+void CVOutput(int port,uint8_t data);                                               // OUT 1-7
+void CVIOUpdateFlags(void);                                                         // The EF lines from the parts
