@@ -378,11 +378,11 @@ static void Dis(uint16_t a,const char *expect,int length) {
 static void TestDisassembler(void) {
     Setup();
     Code(0x100,16,0xF8,0x80,0xB0,0x3D,0xD0,0x6A,0xC0,0x83,0xF2,0x7B,0x00,0xC4,0xD4,0x12,0x34,0xE2);
-    Dis(0x100,"LDI $80",2);Dis(0x102,"PHI R0",1);Dis(0x103,"BN2 $01D0",2);
-    Dis(0x105,"INP 2",1);Dis(0x106,"LBR $83F2",3);Dis(0x109,"SEQ",1);Dis(0x10A,"IDL",1);
-    Dis(0x10B,"NOP",1);Dis(0x10C,"SEP R4",1);Dis(0x10F,"SEX R2",1);
+    Dis(0x100,"ldi $80",2);Dis(0x102,"phi r0",1);Dis(0x103,"bn2 $01d0",2);
+    Dis(0x105,"inp 2",1);Dis(0x106,"lbr $83f2",3);Dis(0x109,"seq",1);Dis(0x10A,"idl",1);
+    Dis(0x10B,"nop",1);Dis(0x10C,"sep r4",1);Dis(0x10F,"sex r2",1);
     CPUSetInlineBytes(4,2);
-    Dis(0x10C,"CALL $1234",3);
+    Dis(0x10C,"call $1234",3);
     CPUSetInlineBytes(4,0);
 }
 

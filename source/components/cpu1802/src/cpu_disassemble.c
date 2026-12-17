@@ -9,7 +9,7 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      The COMX-35 emulator's. RCA mnemonics, numbers in hex with a $. SEP Rn is often a
+//      The COMX-35 emulator's, in lower case. RCA mnemonics, numbers in hex with a $. SEP Rn is often a
 //      call to a subroutine that reads bytes following it : CPUSetInlineBytes() says how
 //      many. With 2 for R4 (the Standard Call and Return Technique's CALL, SEP R4 followed
 //      by the address) SEP R4 is shown as CALL $nnnn, and SEP R5 as RETN.
@@ -17,6 +17,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 #include "cpu_module.h"
 
 static int8_t inlineBytes[16];                                                      // None : the Cybervision's ROM doesn't
@@ -68,7 +69,7 @@ static const char *regOps[16] = {
  *
  * @return     Its length in bytes
  */
-int CPUDisassemble(uint16_t address,uint8_t (*read8)(uint16_t),char *buffer) {
+static int _Disassemble(uint16_t address,uint8_t (*read8)(uint16_t),char *buffer) {
     uint8_t op = read8(address);
     uint8_t b1 = read8((uint16_t)(address+1)),b2 = read8((uint16_t)(address+2));
     int n = op & 15,hi = op >> 4;
@@ -107,4 +108,19 @@ int CPUDisassemble(uint16_t address,uint8_t (*read8)(uint16_t),char *buffer) {
     }
     sprintf(buffer,"%s R%X",regOps[hi],n);
     return 1;
+}
+
+/**
+ * @brief      Disassemble one instruction, in lower case (it reads better).
+ *
+ * @param[in]  address  Its address
+ * @param      read8    Reads a byte of memory
+ * @param      buffer   The text
+ *
+ * @return     The instruction's length
+ */
+int CPUDisassemble(uint16_t address,uint8_t (*read8)(uint16_t),char *buffer) {
+    int length = _Disassemble(address,read8,buffer);
+    for (char *p = buffer;*p != '\0';p++) *p = (char)tolower((unsigned char)*p);
+    return length;
 }

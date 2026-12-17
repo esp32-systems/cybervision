@@ -118,11 +118,12 @@ void DBGDrawScreen(void) {
     Register(REGISTERS + 14,9,"X",cpu1802.x,1);
     Register(REGISTERS + 18,9,"T",cpu1802.t,2);
     Register(REGISTERS,10,"IE",cpu1802.ie ? 1 : 0,1);                               // IE Q EF INT IDLE
-    Register(REGISTERS + 5,10,"Q",cpu1802.q ? 1 : 0,1);
-    Text(REGISTERS + 9,10,"EF",DBG_ADDRESS,DBG_BACKGROUND);                         // EF1-EF4, 1 if asserted
-    for (int i = 0;i < 4;i++) Text(REGISTERS + 12 + i,10,(cpu1802.ef & (1 << i)) ? "1" : "0",DBG_DATA,DBG_BACKGROUND);
-    if (cpu1802.interrupt) Text(REGISTERS + 17,10,"INT",DBG_HIGHLIGHT,DBG_BACKGROUND);
-    if (cpu1802.idle) Text(REGISTERS + 21,10,"IDLE",DBG_HIGHLIGHT,DBG_BACKGROUND);
+    Text(REGISTERS + 5,10,"Q",DBG_ADDRESS,DBG_BACKGROUND);                          // Q's value under DF's
+    Hex(REGISTERS + 8,10,cpu1802.q ? 1 : 0,1,DBG_DATA,DBG_BACKGROUND);
+    Text(REGISTERS + 10,10,"EF",DBG_ADDRESS,DBG_BACKGROUND);                         // EF1-EF4, 1 if asserted
+    for (int i = 0;i < 4;i++) Text(REGISTERS + 13 + i,10,(cpu1802.ef & (1 << i)) ? "1" : "0",DBG_DATA,DBG_BACKGROUND);
+    if (cpu1802.interrupt) Text(REGISTERS + 18,10,"INT",DBG_HIGHLIGHT,DBG_BACKGROUND);
+    if (cpu1802.idle) Text(REGISTERS + 22,10,"IDLE",DBG_HIGHLIGHT,DBG_BACKGROUND);
     Register(REGISTERS,12,"CY",(uint32_t)cpu1802.totalCycles,10);
     Text(REGISTERS,13,"BP",DBG_ADDRESS,DBG_BACKGROUND);                             // The breakpoint, if there is one.
     if (dbg.breakpoint >= 0) Hex(REGISTERS + 3,13,dbg.breakpoint,4,DBG_DATA,DBG_BACKGROUND);
