@@ -1,0 +1,140 @@
+# Cybervision 2001 : hardware
+
+Compiled from these sources, marked where it matters :
+
+- **ROM** : what the ROM does, from the CyberVision Information Center's commented disassembly (`https://cybervision.mattpilz.com/`, `downloads/CyberVision 2001 (ROM).zip`, REV 1.0, 27th March 2023), checked against our own reading of `roms/cybervision2001.bin`.
+- **CIC** : the CyberVision Information Center's pages : the chips on the logic board, the keypads, the SN76430N.
+- **EMMA** : Emma 02 (`github.com/etxmato/emma_02`) : its machine files (`data/Xml/Cybervision/*.xml`) and source (`src/sn76430n.cpp`, `src/cvkeypad.cpp`), read for behaviour, never copied.
+- **CAT** : the Montgomery Ward 1978 catalogue, pages 2 and 3 (`documents/cybersettes.pdf`).
+
+Nothing here was measured on a machine, and there is no schematic. Where the sources disagree, or something is a guess, it says so. Kept up to date as the work finds more (the plan's section 3.7) ; each change dated in the list at the end.
+
+## Summary
+
+| | |
+| --- | --- |
+| Made | 1978-79, by Authorship Resource Inc. (ARI) for Montgomery Ward ; about 10,000 sold. The 3001 is the same machine with more RAM ; a 4001 prototype with BASIC in ROM was never sold |
+| CPU | RCA CDP1802 (U1). Clock about 2.52MHz : 2.51748MHz (EMMA), "assuming 2.52MHz" (ROM's comments). An 8-clock machine cycle : about 315,000 a second. Its relation to the 3.58MHz crystal : not known |
+| RAM | 2K data (U6-U21) and 2K video (U41-U56), each sixteen 2101 (256 x 4 static) (CIC) |
+| ROM | 1K, CDP1834CE mask ROM (U22), "Original ROM by John Powers / ARI, '77" (ROM) |
+| I/O | Four CDP1852 8-bit ports (U2-U5) (CIC) ; their port numbers are not known beyond what the ROM uses |
+| Display | 64 x 32 cells of 2 x 3 blocks : 128 x 96, four colours on black. The SN76430N (U80) makes the sync and colour, 3.58MHz crystal : NTSC |
+| Keypads | Two, 40 keys each, A-Z, 0-9, ON, OFF, CLEAR, ENTER |
+| Cassette | Built in, stereo : data on the right channel, a voice on the left. Byte-wide to the CPU |
+| Sound | Through the television. Not used by the ROM |
+| Power | Three 7805 regulators (U39, U90, U91) |
+
+## Memory map
+
+| Address | | Source |
+| --- | --- | --- |
+| $0000-$07FF | Data RAM. The ROM's stack grows down from $07FF ; programs from tape are run at $0005 | ROM |
+| $0800-$0FFF | Video RAM (section Display) | ROM, EMMA |
+| $1000-$7FFF | Not known : nothing, or mirrors of the RAM. EMMA : nothing | - |
+| $8000-$83FF | ROM | ROM, EMMA |
+| $8400-$FFFF | Not known : nothing, or mirrors of the ROM | - |
+
+The ROM's own RAM use : RF the stack pointer at $07FF ; the `LBR $0005` it builds at $07FD-$07FF to run a loaded program ; RD used as a pointer for tape input from $07FF (ROM).
+
+## At reset
+
+- The 1802 clears P, X, R0 and starts at $0000. The ROM's first instructions are `LDI $80 ; PHI R0`, so the ROM must be seen at $0000 at reset : how the hardware does it is not known. The emulator mirrors the ROM at $0000 until the first fetch from $8000 or above (plan, section 3.2). EMMA simply starts at $8000.
+- EF lines at reset (EMMA) : EF1 1, EF2 1, EF3 0, EF4 1.
+- The ROM clears the screen, starts the cassette motor and shows "CYBERVISION", then waits for a tape (CIC).
+
+## I/O used by the ROM
+
+| | | |
+| --- | --- | --- |
+| `INP 1` | The key code (section Keypads) | ROM $812A, $812D |
+| EF3 | A key is ready | ROM $812B (`BN3`) |
+| `INP 2` | The next byte from tape | ROM $80D2 |
+| EF2 | A byte from tape is ready | ROM $80D0 (`BN2`) |
+| Q | The cassette motor : 1 runs | ROM `SEQ` $804E, `REQ` $80C6 |
+
+Nothing else : no `OUT`, no interrupts, no DMA, no `IDL`. (A quick disassembly here once showed `OUT 2`, `INP 5`, `OUT 7` and others : they are bytes in the ROM's data tables.)
+
+Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `OUT 4` with Q and EF1 writing to tape. Not checked.
+
+## Display
+
+- **Memory** : $0800-$0FFF, one byte a cell. The cell's column is address bits 0-5 (64 across), its row bits 6-10 (32 down) (EMMA ; the ROM's clear routine agrees : "64 (63 used) bytes per 3 screen lines", "32 * 3 lines = 96 lines").
+- **A cell** : 2 dots across, 3 down.
+
+  | Bits | |
+  | --- | --- |
+  | 7-6 | The colour of the cell's dots |
+  | 5, 4 | Top row : right, left |
+  | 3, 2 | Middle row : right, left |
+  | 1, 0 | Bottom row : right, left |
+
+  So 128 x 96 dots, each cell's dots one colour, the rest black. The ROM writes its text with $C0 in the top bits (ROM, $83BC).
+- **Colours** : EMMA : 0 white, 1 yellow, 2 green, 3 red (shown as pink, $FFC0CB). The SN76430N's own video inputs give yellow and light blue, with the background set by a voltage on pin 3 (CIC) : so which colours the four values really give is not certain.
+- **The chip** : the SN76430N (U80) is a sync generator, colour generator and video mixer for 1970s TV games, not a display controller : the dots come from logic reading the video RAM. No original data sheet is known. Horizontal sync about 4.85µs, vertical sync 3 lines, blanking 19 lines, colour burst 14 cycles (CIC, from "How to Repair Video Games", 1978).
+- **Frame** : NTSC, 60Hz (the 3.58MHz crystal). Whether the CPU can tell where the picture is : not known. EMMA redraws once a field.
+- **Text** : drawn in blocks from the ROM's own character table : each character a column of bytes using their low six bits (ROM).
+
+## Keypads
+
+- Two plastic membrane pads (TI), marked LEFT and RIGHT, interchangeable, each on a 13-wire ribbon to a 24-pin Burndy connector ; an 8 x 5 matrix, the CD4532B priority encoder U58 (CIC).
+- 40 keys : A-Z, 0-9, ON, OFF, CLEAR, ENTER. No arrows : programs use letters.
+- `INP 1` gives the key's code, bit 7 set for the second pad ; EF3 says a key is waiting. The ROM reads `INP 1`, waits for EF3, reads `INP 1` again.
+- The codes (ROM, the table at $81D4) :
+
+  | Keys | Codes |
+  | --- | --- |
+  | 0-9 | $17 $0E $16 $26 $0D $15 $25 $0C $14 $24 |
+  | A-J | $08 $10 $20 $40 $00 $09 $11 $21 $41 $01 |
+  | K-T | $0A $12 $22 $42 $02 $0B $13 $23 $43 $03 |
+  | U-Z | $44 $04 $45 $05 $46 $06 |
+  | ON, ENTER, OFF, CLEAR | $0F $07 $27 $47 |
+
+- Not known : whether a release is seen, whether a held key repeats.
+
+## Cassette
+
+- **The recording** : FSK, 1967Hz and 3934Hz ; a start bit (1), 8 data bits, the stop bit ignored (EMMA's settings). Which frequency is which bit, and the bit order : to check by decoding the tapes. On the logic board : CD4098B monostables U23, U26 and a CD4034B U24 on the cassette input (CIC) ; a CA3130 (U27) and a CD4046B PLL (U84) may be the demodulator (a guess).
+- **To the CPU** : whole bytes. EF2 says one is ready, `INP 2` reads it.
+- **Channels** : data right, voice left (EMMA, CIC). The voice is played to the television ; some tapes (Dollarwatch) are mono, data only.
+- **Motor** : Q (ROM).
+- **The format** (ROM's loader, $8062-$80C7) :
+
+  ```
+  anything            up to 255 bytes until the first $A5 (else "CHECK THE TAPE" ; a key restarts)
+  $A5 $A5             the sync ; the ROM shows "STANDBY . . ."
+  start               2 bytes, high first : where the program goes
+  end                 2 bytes, high first : its last byte
+  more                1 byte : not 0 if another program follows
+  data                start to end inclusive
+  (start, end, more, data again, while more is not 0)
+  ```
+
+  When the last is in, the ROM stops the motor and jumps to $0005. No checksum.
+- Programs in RAM work the tape themselves too : EMMA marks $0668 (fast forward) and $0089 (record) in RAM.
+
+## Sound
+
+The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. The logic board has "audio decoding" at its top (CIC). To find from the programs.
+
+## Chips (CIC)
+
+| | |
+| --- | --- |
+| U1 | CDP1802 CPU |
+| U2-U5 | CDP1852 8-bit I/O ports |
+| U6-U21 | 2101 static RAM : data |
+| U22 | CDP1834CE 1K ROM |
+| U23, U26 | CD4098B dual monostable (cassette) |
+| U24 | CD4034B bus register |
+| U27 | CA3130 op-amp |
+| U41-U56 | 2101 static RAM : video |
+| U58, U88 | CD4532B priority encoders (U58 the keypads) |
+| U80 | SN76430N sync / colour generator, 3.58MHz crystal |
+| U84 | CD4046B PLL |
+| U39, U90, U91 | 7805 regulators |
+
+91 chips in all. The CIC's table has some mistakes (part numbers and data sheet links that don't match). High resolution photographs of the board are on the CIC (`downloads/CyberVision Logic Board Photographs (High Resolution).zip`) : the place to look for the reset logic, the port decoding and the clock.
+
+## Changes
+
+- 17th December 2026 : written, from the ROM, CIC, EMMA and CAT.
