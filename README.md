@@ -11,3 +11,4 @@ An emulator of the Cybervision 2001 (Montgomery Ward, 1978 : RCA CDP1802), for t
 | documents/4001.md | The 4001 prototype : what it would need |
 | documents/cybersettes.pdf | The Cybersette tapes from the 1978 Wards catalogue |
 | roms/cybervision2001.bin | The 1K ROM |
+| roms/font4001.bin | The 4001's character ROM (ours : the 2513's shapes, 8 x 12) : [documents/font4001.png](documents/font4001.png) |
