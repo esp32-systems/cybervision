@@ -169,7 +169,7 @@ The ROM itself is now understood (the Information Center's commented disassembly
 1. What the programs on the tapes use : other ports (the four CDP1852s are U2-U5, their port numbers unknown), EF1 / EF4, Q, `OUT 4` for sound, `IDL`, interrupts. Found by running them with the debugger logging every `INP`, `OUT` and EF test (step 7). Emma 02's `cv_tape_ff` ($0668) and `cv_tape_rec` ($0089) are addresses in RAM : so Escape or Sub-Chase run the tape themselves.
 2. Reset : how the ROM is seen at 0. The logic board photographs (the Information Center) may show it ; else the DAI's way.
 3. Mirrors of RAM and ROM.
-4. The display : the colours (Emma 02 : white, yellow, green, red ; the SN76430N's own inputs give yellow and light blue, with the background set by a voltage), the frame (NTSC, from the 3.58MHz crystal : 60Hz), and whether the CPU can tell when it is drawn.
+4. The display : the colours (to compare with the video of a real machine running Escape, `documents/hardware.md`, VID ; Emma 02 : white, yellow, green, red ; the SN76430N's own inputs give yellow and light blue, with the background set by a voltage), the frame (NTSC, from the 3.58MHz crystal : 60Hz), and whether the CPU can tell when it is drawn.
 5. The CPU's clock : 2.52MHz is the ROM's comments' assumption, 2.51748MHz Emma 02's. Its relation to the 3.58MHz crystal, from the photographs.
 6. The tape bit order and timing, by decoding Dollarwatch.
 7. Whether the keypad reports releases or repeats.
@@ -202,7 +202,7 @@ Each step ends with something that can be seen and checked, and goes in as its o
 7. **The tape** : the deck, EF2 / `INP 2`, the motor, fast mode. Dollarwatch, Escape and Sub-Chase load and run. Every `INP`, `OUT` and EF test the programs make logged, to answer section 3.7 (1).
 8. **Sound and the voice** : the beeper ; real-time mode, with the voice played from the tape's `.wav` ; `.wav` straight in the deck.
 9. **The tape menu** (F12), the popup (F8), `cv.cfg`, `-load`, `-run`, `-speed`, F11.
-10. **Timing** : cycles per frame, the tape's real speed, checked against what can be found (videos of the real machine, Emma 02's behaviour).
+10. **Timing** : cycles per frame, the tape's real speed, Escape's speed and sound checked against the video of a real machine (`hardware.md`, VID), and Emma 02's behaviour.
 11. **The documents** : README, gettingstarted, limits, hardware.md, library/*.md, scripts/*.md.
 
 ## 6. Testing

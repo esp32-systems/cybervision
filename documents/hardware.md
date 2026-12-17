@@ -6,8 +6,9 @@ Compiled from these sources, marked where it matters :
 - **CIC** : the CyberVision Information Center's pages : the chips on the logic board, the keypads, the SN76430N.
 - **EMMA** : Emma 02 (`github.com/etxmato/emma_02`) : its machine files (`data/Xml/Cybervision/*.xml`) and source (`src/sn76430n.cpp`, `src/cvkeypad.cpp`), read for behaviour, never copied.
 - **CAT** : the Montgomery Ward 1978 catalogue, pages 2 and 3 (`documents/cybersettes.pdf`).
+- **VID** : a real Cybervision running : Matt Pilz, "CyberVision 2001: April Repair Effort and Demonstration", `https://www.youtube.com/watch?v=Ny_wlzNvWjs`, Escape from about 1:00. The reference for what the emulator should look and sound like : the colours, where the picture sits, Escape's keys, its speed, the sound. Not yet looked at frame by frame.
 
-Nothing here was measured on a machine, and there is no schematic. Where the sources disagree, or something is a guess, it says so. Kept up to date as the work finds more (the plan's section 3.7) ; each change dated in the list at the end.
+Nothing here was measured on a machine (VID is the nearest), and there is no schematic. Where the sources disagree, or something is a guess, it says so. Kept up to date as the work finds more (the plan's section 3.7) ; each change dated in the list at the end.
 
 ## Summary
 
@@ -137,4 +138,4 @@ The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. The logic board has "audi
 
 ## Changes
 
-- 17th December 2026 : written, from the ROM, CIC, EMMA and CAT.
+- 17th December 2026 : written, from the ROM, CIC, EMMA and CAT. VID added as a source.
