@@ -15,6 +15,13 @@ The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybe
 
 The plan is written and updated with the CyberVision Information Center and the COSMAC ELF gallery ; nothing is built. The plan's decisions are all made (section 7) : the ROM and tapes committed (tapes as `.cvt`, the `.wav` originals local in `tapes/wav/`, ignored), fast mode the default, the reset by mirroring the ROM. Next is step 1, the skeleton.
 
+## Step 1 (in progress, branch `skeleton`)
+
+- Copied from the DAI's `main` : the environment, the hardware layer (common display usb keyboard hid sound storage), the SDL3 runtime, `bin2c.py`, the top `Makefile`. `control` and `control.py` from the DAI's step 1 (the generic commands : the link, the files, SHOT, KEY, PAUSE, RESUME ; HELLO answers CVCONTROL), as the DAI's `main` versions are full of the DAI's own. `daipc.h` is `cvpc.h`, `daipc_download` is `cvpc_download`, the window is "Cybervision Runtime System". The part lists name `cpu1802 control cvvideo cv`, which come in the next steps.
+- `source/apps/cybervision` : a test pattern drawn as the machine's display will be (a 64 x 32 video RAM, 2 x 3 blocks of 8 x 8 pixels, bits 7-6 the colour) : the four colours, all 64 block patterns in each, "CV". The ROM is built in (`cybervision_rom.c`, by `bin2c.py`).
+- Checked on the PC : builds with no warnings, headless, `control.py -r shot` and `ls`. The picture is right.
+- **Not yet checked on the board** (nothing on the board unless asked).
+
 ## What was found
 
 - **Emma 02's machine files** (`data/Xml/Cybervision/*.xml`, in the v2.00.23 Linux package of `github.com/etxmato/emma_02_installation`) : 1802 at 2.51748MHz, ROM $8000-$83FF, RAM $0000-$0FFF, start at $8000, EF1/2/4 high and EF3 low at reset, the keypad on `INP 1` / EF3 (bit 7 the second pad), the cassette on `INP 2` / EF2 (FSK 1967 / 3934Hz, start bit 1, 8 data bits, data right, voice left), sound a bit on `OUT 4`.
