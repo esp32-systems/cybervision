@@ -6,7 +6,7 @@ Compiled from these sources, marked where it matters :
 - **CIC** : the CyberVision Information Center's pages : the chips on the logic board, the keypads, the SN76430N.
 - **EMMA** : Emma 02 (`github.com/etxmato/emma_02`) : its machine files (`data/Xml/Cybervision/*.xml`) and source (`src/sn76430n.cpp`, `src/cvkeypad.cpp`), read for behaviour, never copied.
 - **CAT** : the Montgomery Ward 1978 catalogue, pages 2 and 3 (`documents/cybersettes.pdf`).
-- **VID** : a real Cybervision running : Matt Pilz, "CyberVision 2001: April Repair Effort and Demonstration", `https://www.youtube.com/watch?v=Ny_wlzNvWjs`, Escape from about 1:00. The reference for what the emulator should look and sound like : the colours, where the picture sits, Escape's keys, its speed, the sound. Not yet looked at frame by frame.
+- **VID** : a real Cybervision running : Matt Pilz, "CyberVision 2001: April Repair Effort and Demonstration", `https://www.youtube.com/watch?v=Ny_wlzNvWjs`, Escape from about 1:00. The reference for what the emulator should look and sound like : the colours, where the picture sits, Escape's keys, its speed, the sound. Frames looked at : section Display.
 
 Nothing here was measured on a machine (VID is the nearest), and there is no schematic. Where the sources disagree, or something is a guess, it says so. Kept up to date as the work finds more (the plan's section 3.7) ; each change dated in the list at the end.
 
@@ -73,6 +73,12 @@ Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `
 - **Colours** : EMMA : 0 white, 1 yellow, 2 green, 3 red (shown as pink, $FFC0CB). The SN76430N's own video inputs give yellow and light blue, with the background set by a voltage on pin 3 (CIC) : so which colours the four values really give is not certain.
 - **The chip** : the SN76430N (U80) is a sync generator, colour generator and video mixer for 1970s TV games, not a display controller : the dots come from logic reading the video RAM. No original data sheet is known. Horizontal sync about 4.85µs, vertical sync 3 lines, blanking 19 lines, colour burst 14 cycles (CIC, from "How to Repair Video Games", 1978).
 - **Frame** : NTSC, 60Hz (the 3.58MHz crystal). Whether the CPU can tell where the picture is : not known. EMMA redraws once a field.
+- **What a real one shows** (VID, Escape, looked at frame by frame 17th December 2026) :
+  - Four colours on black, as EMMA : **white** (most text), a **light yellow-green** (highlighted text : "ESCAPE", "1. ONE", "2. NO"), **yellow** (the game's frame and scores) and a **pink-red** (the title's bricks : pinkish white faces, red edges ; the stripes in the game). So EMMA's choice, pink for the fourth, looks right ; green is yellower than EMMA's pure $00FF00. To settle with better pictures.
+  - Text : about 4 dots wide and 5 high a character, so 2 cells across and 2 down (with gaps), as the ROM's own text ; about 16 characters a line on the text screens. A solid block after a question is the cursor (it may flash : not seen yet).
+  - The picture does not fill the television : a black border all round, wider at the sides.
+  - Escape's title is a wall of bricks with "ESCAPE!" in a hole ; then questions (one or two players, the player's initials, instructions ?), "NOW BUILDING ESCAPE WALLS... ONE MOMENT...", "CHOOSE A FIELD : 1. COLDITZ 2. DEVILS ISLAND 3. STALAG 17", and the game : two players (CYB, the machine, and the initials) with scores at the top in a yellow frame, a field on the left, coloured stripes on the right.
+  - Answers are given by the number keys. The pad seen is the 40-key one, in a black frame.
 - **Text** : drawn in blocks from the ROM's own character table : each character a column of bytes using their low six bits (ROM).
 
 ## Keypads
@@ -138,4 +144,4 @@ The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. The logic board has "audi
 
 ## Changes
 
-- 17th December 2026 : written, from the ROM, CIC, EMMA and CAT. VID added as a source.
+- 17th December 2026 : written, from the ROM, CIC, EMMA and CAT. VID added as a source, and what its frames show (Display).
