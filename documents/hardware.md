@@ -6,6 +6,7 @@ Compiled from these sources, marked where it matters :
 - **CIC** : the CyberVision Information Center's pages : the chips on the logic board, the keypads, the SN76430N.
 - **EMMA** : Emma 02 (`github.com/etxmato/emma_02`) : its machine files (`data/Xml/Cybervision/*.xml`) and source (`src/sn76430n.cpp`, `src/cvkeypad.cpp`), read for behaviour, never copied.
 - **CAT** : the Montgomery Ward 1978 catalogue, pages 2 and 3 (`documents/cybersettes.pdf`).
+- **4001** : ARI's Cybervision 4001 system diagram (29th October 1979, COSMAC ELF gallery), "fully backward compatible" with the 2001 : `documents/4001.md`.
 - **VID** : a real Cybervision running : Matt Pilz, "CyberVision 2001: April Repair Effort and Demonstration", `https://www.youtube.com/watch?v=Ny_wlzNvWjs`, Escape from about 1:00. The reference for what the emulator should look and sound like : the colours, where the picture sits, Escape's keys, its speed, the sound. Frames looked at : section Display.
 
 Nothing here was measured on a machine (VID is the nearest), and there is no schematic. Where the sources disagree, or something is a guess, it says so. Kept up to date as the work finds more (the plan's section 3.7) ; each change dated in the list at the end.
@@ -79,6 +80,8 @@ Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `
   - The picture does not fill the television : a black border all round, wider at the sides.
   - Escape's title is a wall of bricks with "ESCAPE!" in a hole ; then questions (one or two players, the player's initials, instructions ?), "NOW BUILDING ESCAPE WALLS... ONE MOMENT...", "CHOOSE A FIELD : 1. COLDITZ 2. DEVILS ISLAND 3. STALAG 17", and the game : two players (CYB, the machine, and the initials) with scores at the top in a yellow frame, a field on the left, coloured stripes on the right.
   - Answers are given by the number keys. The pad seen is the 40-key one, in a black frame.
+- **The picture's timing** (4001) : a 3.58MHz oscillator and TV sync generator, then a 6.04MHz phase locked loop, then display address counters. 6.04MHz is likely the dot clock or a multiple. The CPU has its own clock.
+- **Sharing the memory** (4001) : the display memory is reached by the CPU and the display through a multiplexer. Whether the CPU waits, or the picture misses a byte, is not shown.
 - **Text** : drawn in blocks from the ROM's own character table : each character a column of bytes using their low six bits (ROM).
 
 ## Keypads
@@ -101,6 +104,7 @@ Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `
 ## Cassette
 
 - **The recording** : FSK, 1967Hz and 3934Hz ; a start bit (1), 8 data bits, the stop bit ignored (EMMA's settings). Which frequency is which bit, and the bit order : to check by decoding the tapes. On the logic board : CD4098B monostables U23, U26 and a CD4034B U24 on the cassette input (CIC) ; a CA3130 (U27) and a CD4046B PLL (U84) may be the demodulator (a guess).
+- **Speed** (4001) : 2000 baud, read and write, with motor control from the CPU.
 - **To the CPU** : whole bytes. EF2 says one is ready, `INP 2` reads it.
 - **Channels** : data right, voice left (EMMA, CIC). The voice is played to the television ; some tapes (Dollarwatch) are mono, data only.
 - **Motor** : Q (ROM).
@@ -121,7 +125,7 @@ Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `
 
 ## Sound
 
-The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. The logic board has "audio decoding" at its top (CIC). To find from the programs.
+The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. The 4001's diagram has a "tone output" from the tape write circuit's side into the RF modulator, with the cassette's voice : the television's speaker is the only sound. The logic board has "audio decoding" at its top (CIC). To find from the programs.
 
 ## Chips (CIC)
 
@@ -144,4 +148,4 @@ The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. The logic board has "audi
 
 ## Changes
 
-- 17th December 2026 : written, from the ROM, CIC, EMMA and CAT. VID added as a source, and what its frames show (Display).
+- 17th December 2026 : written, from the ROM, CIC, EMMA and CAT. VID added as a source, and what its frames show (Display). What the 4001's diagram says about the 2001 (Display, Cassette, Sound).

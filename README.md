@@ -7,5 +7,6 @@ An emulator of the Cybervision 2001 (Montgomery Ward, 1978 : RCA CDP1802), for t
 | documents/plan.md | The plan |
 | documents/status.md | Where the work is |
 | documents/hardware.md | The hardware, as far as it is known |
+| documents/4001.md | The 4001 prototype : what it would need |
 | documents/cybersettes.pdf | The Cybersette tapes from the 1978 Wards catalogue |
 | roms/cybervision2001.bin | The 1K ROM |
