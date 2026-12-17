@@ -10,6 +10,8 @@ An emulator of the Cybervision 2001 (Montgomery Ward, 1978 : RCA CDP1802), for t
 | documents/rom.asm | The ROM, disassembled and commented (`source/scripts/disrom.py`) |
 | documents/4001.md | The 4001 prototype : what it would need |
 | documents/cybersettes.pdf | The Cybersette tapes from the 1978 Wards catalogue |
+| documents/gri-756-flyer.pdf | George Risk Industries' Model 756 ASCII keyboard (1978) : the flyer, with its layout. Likely the 4001's keyboard (`4001.md`) |
+| documents/gri-756-technical-data.pdf | The Model 756's technical data : the AY-5-2376 encoder, its pins and options |
 | documents/tapeformat.md | The tapes : the sound, the bytes, the `.cvt` |
 | roms/cybervision2001.bin | The 1K ROM |
 | tapes/*.cvt | Dollarwatch, Escape, Sub-Chase as byte tapes (`source/scripts/cvtape.py`) |
