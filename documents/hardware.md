@@ -131,7 +131,9 @@ Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `
 
 ## Sound
 
-The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. The 4001's diagram has a "tone output" from the tape write circuit's side into the RF modulator, with the cassette's voice : the television's speaker is the only sound. The logic board has "audio decoding" at its top (CIC). To find from the programs.
+The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. DEC (step 8) agrees : Escape's and Sub-Chase's note routine ($056F) plays a list of note bytes n, each by counting a byte down from $FF to 0 through `OUT 4` with a delay of n between : bit 0 changes at every step, a square wave with a half period of 14 + 4n machine cycles, 255 half periods a note (so low notes last longer). Escape's title plays 648Hz (n = 57) ; its game 240, 900 and 1,656Hz.
+
+The tape's voice is on the recording's left channel, heard (in real time) through the same television. Escape's voice starts 34 seconds in, with its instructions. The 4001's diagram has a "tone output" from the tape write circuit's side into the RF modulator, with the cassette's voice : the television's speaker is the only sound. The logic board has "audio decoding" at its top (CIC). To find from the programs.
 
 ## Chips (CIC)
 
@@ -154,6 +156,7 @@ The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. The 4001's diagram has a 
 
 ## Changes
 
+- 17th December 2026 : the speaker's square wave and the note routine (Sound), from DEC.
 - 17th December 2026 : the motor's coasting, the programs' own loads, cue blocks, the ports the programs use (Cassette), from DEC.
 - 17th December 2026 : the tape's bits and bytes (Cassette), from DEC.
 - 17th December 2026 : the keypad's latch (Keypads), from EMMA.

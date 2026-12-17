@@ -327,6 +327,7 @@ def Main():
   tape                          the deck : the next byte, the position, the motor
   tape <file.cvt>               put a tape in the deck (on the storage, or a full path on the PC)
   tape eject|rewind|fast|real   empty it ; rewind it ; fast mode (the default) or real time
+  sound [local] [seconds]       record what is played (default sound.wav, 5s, at most 30)
 """)
     parser.add_argument("--port",help = "the board's port (default {0}), or tcp:host:port".format(DEFAULT_PORT))
     parser.add_argument("-r","--runtime",action = "store_true",help = "the runtime, at " + RUNTIME_PORT)
@@ -383,6 +384,18 @@ def Run(c,words,args):
         storage.Delete("shot.ppm")
         open(local,"wb").write(data)
         print("{0} : {1} bytes".format(local,len(data)))
+    elif command == "sound":
+        Need(words,0,2,"sound [local] [seconds]")
+        local = words[0] if words else "sound.wav"
+        seconds = int(words[1]) if len(words) > 1 else 5
+        c.link.Command("SOUND",Name("sound.wav"),"{0:X}".format(seconds))
+        time.sleep(0.5)
+        while c.link.Command("SOUND").split()[0] == "1":                        # (Asking keeps the link up.)
+            time.sleep(0.5)
+        data = storage.ReadAll("sound.wav")
+        storage.Delete("sound.wav")
+        open(local,"wb").write(data)
+        print("{0} : {1:.1f}s".format(local,(len(data) - 44) / 2 / 48000))
     elif command == "key":
         Need(words,1,999,"key <key> ...")
         c.Press(words)

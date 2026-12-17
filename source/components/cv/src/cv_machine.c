@@ -75,6 +75,17 @@ static inline void _Write(uint16_t a,uint8_t d) {
 /**
  * @brief      Q has changed : it is the tape's motor (the ROM's SEQ and REQ).
  */
+static uint32_t sliceStart;                                                         // The frame's cycles before this CPUExecute()
+
+/**
+ * @brief      OUT : port 4 is the speaker, timed to the machine cycle (the core's own
+ *             count, done, so far in this CPUExecute()).
+ */
+static inline void _Output(int port,uint8_t data,int done) {
+    if (port == 4) CVSoundOut(data,sliceStart + done);
+    CVOutput(port,data);
+}
+
 static void _SetQ(bool q) {
     if (q != motor) CVTapeMotor(q);
     motor = q;
@@ -85,7 +96,7 @@ static void _SetQ(bool q) {
 #define CPU_FETCH(a)            _Fetch(a)
 #define CPU_PEEK(a)             _Read(a)
 #define CPU_INPUT(p)            CVInput(p)
-#define CPU_OUTPUT(p,d,a)       CVOutput(p,d)
+#define CPU_OUTPUT(p,d,a)       _Output(p,d,done)                                   // done : the core's cycles so far, this call
 #define CPU_SETQ(q)             _SetQ(q)
 #define CPU_EFTEST(n)           CVIOTestEF(n)
 
@@ -109,6 +120,7 @@ bool CVInitialise(const uint8_t *romImage,uint32_t romSize) {
     if (romSize != CV_ROM_SIZE) return false;
     memcpy(rom,romImage,CV_ROM_SIZE);
     CVVideoInitialise(ram + 0x0800);
+    CVSoundInitialise();
     #ifdef CPU_DEBUGGER
     DBGSetReset(CVReset);                                                           // F1
     DBGSetInfo(CVInfo);
@@ -134,8 +146,11 @@ void CVReset(void) {
  */
 void CVRunFrame(void) {
     CVIOUpdateFlags();
+    CVTapeWavStep();                                                                // A .wav in the deck : decode some more
+    uint32_t tapeFrom = CVTapePositionCycles();
     int done = 0;
     while (done < CV_FRAME_CYCLES) {                                                // In slices, for the tape's bytes
+        sliceStart = done;
         int n = CPUExecute(CV_FRAME_CYCLES - done < SLICE_CYCLES ? CV_FRAME_CYCLES - done : SLICE_CYCLES);
         CVTapeRun(n);
         done += n;
@@ -144,6 +159,7 @@ void CVRunFrame(void) {
         #endif
         if (n <= 0) break;
     }
+    CVSoundEndFrame(done,tapeFrom,CVTapePositionCycles());
     #ifdef CPU_DEBUGGER
     if (DBGIsShowing()) { CVVideoRedraw();return; }                                 // The debugger has the screen.
     #endif

@@ -17,14 +17,23 @@ Written 17th December 2026. The plan is `documents/plan.md` ; its order of work 
 | - | The 4001 : 8 x 6 characters, the 5 x 5 font back | 17th December 2026, PR #9 |
 | 6 | cvtape.py, the three tapes as `.cvt`, `tapeformat.md` | 17th December 2026, PR #10 |
 | 7 | The tape deck : the three tapes load and run | 17th December 2026, PR #11 |
+| 8 | Sound : the speaker, the voice, .wav in the deck | 17th December 2026, PR #12 |
 
 The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybervision` is its checkout.
 
 ## Where it stopped (17th December 2026)
 
-Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5 merged (PR #8). Step 6 merged (PR #10). Step 7, the tape, on branch `tape`. Next : step 8, sound and the voice.
+Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5 merged (PR #8). Step 7 merged (PR #11). Step 8, sound, on branch `sound`. Next : step 9, the tape menu, the popup and cv.cfg.
 
-## Step 7 (done, branch `tape`)
+## Step 8 (done, branch `sound`)
+
+- `cv_sound.c` : `OUT 4` bit 0 is the speaker. Each change is kept with its machine cycle (the core's own count, through the `OUT` hook), and each frame's samples are made from them (the part of each sample the bit was 1), high-pass filtered, into a ring the sound task plays from ; at most 50ms waits. Escape : its title's 648Hz tone, its game's 240, 900 and 1,656Hz bounces.
+- The voice : in real time, the left channel of the tape's recording (`voice:` in its header), from where the deck is. Escape's instructions played in real time : the voice in step with the original (checked by correlation, 6 seconds against 6).
+- `cv_wav.c` : .wav reading and writing. `cv_tapewav.c` : a .wav straight in the deck, decoded a piece a frame ; the three recordings give the same bytes as cvtape.py.
+- `control.py sound [file] [seconds]` : records what is played into a .wav.
+- Both builds compile.
+
+## Step 7 (done, PR #11)
 
 - `cv_tape.c` : the deck. A `.cvt` in it ; EF2 and `INP 2` ; it moves only with the motor (Q) ; fast mode (the default : the next byte as soon as the last is read) and real time (5.08ms a byte, a byte not read in time lost) ; reset rewinds it. When the motor stops the tape coasts on 100ms, and the bytes it passes are lost.
 - The frame runs in slices of 64 machine cycles, the deck moving between them. The core's new `CPU_EFTEST(n)` hook logs EF tests ; `INP` and `OUT` to unknown ports were logged already.

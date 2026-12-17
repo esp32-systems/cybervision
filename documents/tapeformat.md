@@ -62,6 +62,11 @@ A block is a run of bytes less than 20ms apart ; a gap starts a new one. The emu
 
 **The header** : `title`, `source` (the recording), `length`, `voice` (the recording whose left channel is the voice, played in real time), `number` (the catalogue's), `series`, `note`, `mended` ; `keys` and `boot` (per-game key mappings, and what to press to start) come with steps 7-9.
 
+## In the emulator
+
+- **A `.cvt`** : its bytes, at their times. Fast mode (the default) gives each byte as soon as the last is read ; real time gives them as the tape reaches them, and plays the voice : the left channel of the recording named by `voice:`, looked for beside the `.cvt`, then in a `wav` directory beside it (`tapes/wav/`, where the recordings are kept, not committed).
+- **A `.wav`** goes in the deck as it is : the emulator decodes it as `cvtape.py` does (`cv_tapewav.c`), a piece each frame, offering bytes as it finds them ; a stereo one's left channel is its voice. On the PC that takes a few frames ; on the board, several seconds for a long tape. The three recordings decode to the same bytes as their `.cvt`s, but Sub-Chase's isn't mended (its no-briefing route waits for ever at the end).
+
 ## cvtape.py
 
 ```
