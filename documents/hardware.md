@@ -89,6 +89,7 @@ Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `
 - Two plastic membrane pads (TI), marked LEFT and RIGHT, interchangeable, each on a 13-wire ribbon to a 24-pin Burndy connector ; an 8 x 5 matrix, the CD4532B priority encoder U58 (CIC).
 - 40 keys : A-Z, 0-9, ON, OFF, CLEAR, ENTER. No arrows : programs use letters.
 - `INP 1` gives the key's code, bit 7 set for the second pad ; EF3 says a key is waiting. The ROM reads `INP 1`, waits for EF3, reads `INP 1` again.
+- A latch (EMMA's behaviour) : a key going down latches its code and sets EF3 ; `INP 1` reads it and clears EF3. No repeat, no release seen ; when a key is let go while another is held, the held one is latched. The ROM's first `INP 1` fits this : it clears a stale key (ROM). How the CD4532B and the CDP1852 do it on the board is not known.
 - The codes (ROM, the table at $81D4) :
 
   | Keys | Codes |
@@ -149,5 +150,6 @@ The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. The 4001's diagram has a 
 
 ## Changes
 
+- 17th December 2026 : the keypad's latch (Keypads), from EMMA.
 - 17th December 2026 : the ROM disassembled (rom.asm) : programs run at $0500, not $0005 as written before ; the spare byte after the sync.
 - 17th December 2026 : written, from the ROM, CIC, EMMA and CAT. VID added as a source, and what its frames show (Display). What the 4001's diagram says about the 2001 (Display, Cassette, Sound).

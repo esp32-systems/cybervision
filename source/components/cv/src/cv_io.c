@@ -9,8 +9,8 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      What the ROM uses (rom.asm) : INP 1 a key, EF3 a key waiting ; INP 2 a tape byte, EF2
-//      a byte waiting ; Q the tape's motor. The keypads come in step 4, the tape in step 7.
+//      What the ROM uses (rom.asm) : INP 1 a key, EF3 a key waiting (cv_keypad.c) ; INP 2 a
+//      tape byte, EF2 a byte waiting ; Q the tape's motor. The tape comes in step 7.
 //      Every other port, and EF1 and EF4, are what the programs may use (plan, section 3.7) :
 //      each one is logged the first time it is used, until it is known.
 //
@@ -26,6 +26,7 @@ static uint8_t inputsSeen,outputsSeen;                                          
  */
 void CVIOReset(void) {
     CPUSetEF(CPU_EF1 | CPU_EF2 | CPU_EF3 | CPU_EF4,false);
+    CVKeypadReset();
 }
 
 /**
@@ -35,8 +36,8 @@ void CVIOReset(void) {
  */
 uint8_t CVInput(int port) {
     switch (port) {
-        case 1:                                                                     // A key (step 4)
-            return 0x00;
+        case 1:                                                                     // A key
+            return CVKeypadRead();
         case 2:                                                                     // A tape byte (step 7)
             return 0x00;
     }
@@ -61,7 +62,8 @@ void CVOutput(int port,uint8_t data) {
 }
 
 /**
- * @brief      Set the EF lines from the parts : EF2 the tape, EF3 the keypads (steps 4, 7).
+ * @brief      Each frame, before it runs : the keypads (EF3), the tape (EF2, step 7).
  */
 void CVIOUpdateFlags(void) {
+    CVKeypadUpdate();
 }
