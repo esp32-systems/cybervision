@@ -6,7 +6,7 @@ Written 17th December 2026. The plan is `documents/plan.md` ; its order of work 
 
 | Step | | When |
 | --- | --- | --- |
-| - | The plan and this file, the ROM in `roms/`, `cybersettes.pdf` | 17th December 2026, branch `plan` (not yet pushed) |
+| - | The plan and this file, the ROM in `roms/`, `cybersettes.pdf` | 17th December 2026, PR #1 |
 | - | `documents/cybersettes.pdf` : the 40 Cybersettes from the 1978 Montgomery Ward catalogue, the Introductory Cybersette's eight programs, five screens and both catalogue pages | 17th December 2026 |
 
 The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybervision` is its checkout.
