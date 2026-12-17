@@ -172,7 +172,7 @@ The ROM itself is now understood (the Information Center's commented disassembly
 4. The display : the colours (to compare with the video of a real machine running Escape, `documents/hardware.md`, VID ; Emma 02 : white, yellow, green, red ; the SN76430N's own inputs give yellow and light blue, with the background set by a voltage), the frame (NTSC, from the 3.58MHz crystal : 60Hz), and whether the CPU can tell when it is drawn.
 5. The CPU's clock : 2.52MHz is the ROM's comments' assumption, 2.51748MHz Emma 02's. Its relation to the 3.58MHz crystal, from the photographs.
 6. The tape bit order and timing, by decoding Dollarwatch.
-7. Whether the keypad reports releases or repeats.
+7. Whether the keypad reports releases or repeats : neither, in Emma 02 (a latch, cleared by `INP 1`) ; done so here (step 4).
 
 ### 3.8 The rest
 
@@ -200,7 +200,7 @@ Each step ends with something that can be seen and checked, and goes in as its o
 1. ***The skeleton*** : the environment, hardware layer, runtime and `control` copied from the DAI, renamed, building for the board and the PC ; an empty `cybervision` app showing a test pattern of the 64 x 32 cells in the four colours, on both. The ROM built in.
 2. ***The CPU*** : the COMX's 1802 moved in as `cpu1802`, its debugger on the DAI's platform layer ; the opcode tests ; the speed on the board.
 3. ***The machine*** : the memory map, reset, the display, the frame. The ROM runs : "CYBERVISION" on the screen, the motor on, waiting for a tape. The ROM explained : `documents/rom.asm` (done with step 2).
-4. **The keypads** : the PC keys, Caps Lock, gamepads. What the ROM does with keys, without a tape, is seen working.
+4. ***The keypads*** : the PC keys, Caps Lock, gamepads. What the ROM does with keys, without a tape, is seen working.
 5. **The debugger** on F10, `-headless`, `-debug`, `control.py` (type, screen, ready, regs, peek, poke, reset, shot).
 6. **cvtape.py** : `.wav` to `.cvt`, the three tapes decoded, their bytes checked (the ROM's own checksum, if it has one), `documents/tapeformat.md`.
 7. **The tape** : the deck, EF2 / `INP 2`, the motor, fast mode. Dollarwatch, Escape and Sub-Chase load and run. Every `INP`, `OUT` and EF test the programs make logged, to answer section 3.7 (1).

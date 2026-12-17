@@ -41,3 +41,13 @@ void CVIOReset(void);
 uint8_t CVInput(int port);                                                          // INP 1-7
 void CVOutput(int port,uint8_t data);                                               // OUT 1-7
 void CVIOUpdateFlags(void);                                                         // The EF lines from the parts
+
+//
+//      The keypads (cv_keypad.c)
+//
+void CVKeypadReset(void);
+uint8_t CVKeypadRead(void);                                                         // INP 1 : the latch ; EF3 cleared
+void CVKeypadUpdate(void);                                                          // Each frame : the PC's keys, gamepads
+void CVKeypadPress(uint8_t code);                                                   // Press a code for a frame (control.py)
+void CVKeypadSetArrows(const uint8_t codes[4]);                                     // The arrows' codes : up down left right
+bool CVKeypadSecondPad(void);                                                       // Caps Lock on

@@ -11,14 +11,21 @@ Written 17th December 2026. The plan is `documents/plan.md` ; its order of work 
 | 1 | The skeleton, the board build's fix, `documents/4001.md` ; checked on the board | 17th December 2026, PRs #2, #3 |
 | 2 | The 1802, its tests and debugger ; the ROM disassembled (`rom.asm`) ; the 4001 specification. On the board : the title screen, the 1802 flat out at 28 times the real speed | 17th December 2026, PR #4 |
 | 3 | The machine : `cvvideo`, `cv` (memory, reset, frame, I/O) ; the 4001 specification amended | 17th December 2026, PR #5 |
+| - | The 4001 : a cartridge, 32 x 16 text, the character ROM (`font4001.bin`, `font4001.png`) | 17th December 2026, PR #6 |
+| 4 | The keypads | 17th December 2026, PR #7 |
 
 The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybervision` is its checkout.
 
 ## Where it stopped (17th December 2026)
 
-Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3, the machine, is on branch `machine`. Next : step 4, the keypads.
+Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4, the keypads, on branch `keypads`. Next : step 5, the debugger and control.py.
 
-## Step 3 (done, branch `machine`)
+## Step 4 (done, branch `keypads`)
+
+- `cv_keypad.c` : the PC's keys and gamepads to the two pads. A key going down latches its code and sets EF3 ; `INP 1` reads it and clears EF3 (Emma 02's behaviour). A-Z, 0-9 themselves, Return ENT, Space ON, Backspace OFF, Esc CLR, the arrows E J A F, Caps Lock the second pad ; gamepad 0 the first pad, 1 the second (the D-pad the arrows, any button ENT). `CVKeypadPress` for control.py, `CVKeypadSetArrows` for per-game arrows.
+- Checked on the PC : a key sets EF3 (the debugger shows it). The ROM itself only reads keys after a bad tape ("CHECK THE TAPE"), so its key path is seen with step 7.
+
+## Step 3 (done, PR #5)
 
 - `cvvideo` : the display, $0800-$0FFF as 64 x 32 cells of 2 x 3 blocks, the cells written drawn at the end of each frame. Emma 02's colours for now.
 - `cv` : `cv_machine.c` (the memory map, the ROM at $0000 from reset until the first fetch from $8000 up, unmapped reads $FF, 60 frames of 5,244 machine cycles, Q as the motor) and `cv_io.c` (INP 1 / INP 2 and EF2 / EF3 for steps 4 and 7 ; any other port logged the first time it is used).
