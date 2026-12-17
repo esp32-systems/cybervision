@@ -1,5 +1,6 @@
 include ../../environment/system.make
 APPNAME = cybervision
+CPU_DEBUGGER = 1                                                                # The 1802 debugger, on F10
 #
 #       The ROM (roms/cybervision2001.bin, committed) is built in, as a C array, by bin2c.py.
 #       The machine uses it from step 3 of the plan.
