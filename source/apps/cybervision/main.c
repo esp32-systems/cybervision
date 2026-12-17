@@ -109,6 +109,7 @@ int MAINPROGRAM(void) {
     #endif
     LOG("Cybervision running : 4K RAM, the ROM at $8000");
     uint64_t next = COMClockMicroseconds();
+    uint32_t frame = 0;
     bool waiting = false;
     while (COMAppRunning()) {
         CTLUpdate();                                                                // Commands from the PC
@@ -119,7 +120,7 @@ int MAINPROGRAM(void) {
         if (flatOut) next = now;                                                    // Flat out : no waiting.
         if (now >= next && !CTLIsPaused()) {
             if (now - next > 10 * FRAME_US) next = now;                             // Too far behind : catch up.
-            next += FRAME_US;
+            next += FRAME_US + (frame++ % 3 != 0 ? 1 : 0);                          // (16,666 and 2/3)
             CVRunFrame();
             for (int n = 1;!flatOut && n < CVSpeedFrames(cvConfig.speed);n++) CVRunFrame();        // 2, 8 times : more in one
             if (CVIsWaitingForTape() != waiting) {                                  // Log the ROM reaching its tape wait.

@@ -17,8 +17,9 @@
 //      the PC to $8003. So the ROM is seen at $0000 too, from reset until the first fetch
 //      from $8000 or above (plan, section 3.2). How the real machine does it isn't known.
 //
-//      A frame is a 60th of a second : 5,244 machine cycles at 2.51748MHz, run in slices of
-//      64 so the tape's bytes come when they should. The CPU can't tell where the beam is,
+//      A frame is a 60th of a second : 5,244.75 machine cycles at 2.51748MHz (the part, and
+//      what the last instruction ran over, are carried to the next), run in slices of 64 so
+//      the tape's bytes come when they should. The CPU can't tell where the beam is,
 //      so the screen is drawn at the frame's end.
 //
 
@@ -148,10 +149,13 @@ void CVRunFrame(void) {
     CVIOUpdateFlags();
     CVTapeWavStep();                                                                // A .wav in the deck : decode some more
     uint32_t tapeFrom = CVTapePositionCycles();
+    static int due = 0;                                                             // Owed, in 60ths of a cycle
+    due += CV_CLOCK_HZ / 8;
+    int frameCycles = due / CV_FRAME_RATE;
     int done = 0;
-    while (done < CV_FRAME_CYCLES) {                                                // In slices, for the tape's bytes
+    while (done < frameCycles) {                                                // In slices, for the tape's bytes
         sliceStart = done;
-        int n = CPUExecute(CV_FRAME_CYCLES - done < SLICE_CYCLES ? CV_FRAME_CYCLES - done : SLICE_CYCLES);
+        int n = CPUExecute(frameCycles - done < SLICE_CYCLES ? frameCycles - done : SLICE_CYCLES);
         CVTapeRun(n);
         done += n;
         #ifdef CPU_DEBUGGER
@@ -159,6 +163,8 @@ void CVRunFrame(void) {
         #endif
         if (n <= 0) break;
     }
+    due -= done * CV_FRAME_RATE;                                                    // What is left (or was overrun)
+    if (due > CV_FRAME_RATE) due = 0;                                               // (The debugger stopped it : forget it.)
     CVSoundEndFrame(done,tapeFrom,CVTapePositionCycles());
     #ifdef CPU_DEBUGGER
     if (DBGIsShowing()) { CVVideoRedraw();return; }                                 // The debugger has the screen.

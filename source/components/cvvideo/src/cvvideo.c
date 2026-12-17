@@ -18,8 +18,9 @@
 //      video RAM. The picture is drawn at the end of each frame, only the cells written
 //      since the last : the CPU can't tell when the beam passes (nothing in the ROM looks).
 //
-//      The colours are Emma 02's, for now (white, yellow, green, and red as pink) : the
-//      video of a real machine (hardware.md, VID) is to settle them (step 10).
+//      The colours are Emma 02's (white, yellow, green, and red as pink). A video of a real
+//      machine (hardware.md, VID) has the same four, the green much yellower ; filmed from a
+//      television, it isn't good enough to take values from.
 //
 
 #include <string.h>

@@ -206,7 +206,7 @@ Each step ends with something that can be seen and checked, and goes in as its o
 7. ***The tape*** : the deck, EF2 / `INP 2`, the motor, fast mode. Dollarwatch, Escape and Sub-Chase load and run. Every `INP`, `OUT` and EF test the programs make logged, to answer section 3.7 (1).
 8. ***Sound and the voice*** : the beeper ; real-time mode, with the voice played from the tape's `.wav` ; `.wav` straight in the deck.
 9. ***The tape menu*** (F12), the popup (F8), `cv.cfg`, `-load`, `-run`, `-speed`, F11.
-10. **Timing** : cycles per frame, the tape's real speed, Escape's speed and sound checked against the video of a real machine (`hardware.md`, VID), and Emma 02's behaviour.
+10. ***Timing*** : cycles per frame, the tape's real speed, Escape's speed and sound checked against the video of a real machine (`hardware.md`, VID), and Emma 02's behaviour.
 11. **The documents** : README, gettingstarted, limits, hardware.md, library/*.md, scripts/*.md.
 
 ## 6. Testing

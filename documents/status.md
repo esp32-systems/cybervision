@@ -20,13 +20,20 @@ Written 17th December 2026. The plan is `documents/plan.md` ; its order of work 
 | 8 | Sound : the speaker, the voice, .wav in the deck | 17th December 2026, PR #12 |
 | - | The 4001 : the keyboard found to match GRI's Model 756 (its PDFs added, then taken out again) | 17th December 2026, PRs #13, #14 |
 | 9 | The tape menu (F12), the popup (F8), `cv.cfg`, `-load`, `-run`, `-speed`, F11 | 17th December 2026, branch `tapemenu` |
+| 10 | The timing checked against a real machine, and put right | 17th December 2026, branch `timing` |
 | - | The 4001 : Paul's rewrite of the specification ; one 2K display memory for graphics and text, an encoded keyboard | 17th December 2026, branch `spec4001` |
 
 The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybervision` is its checkout.
 
 ## Where it stopped (17th December 2026)
 
-Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5 merged (PR #8). Step 7 merged (PR #11). Step 8 merged (PR #12). The 4001's specification, rewritten, is on branch `spec4001`, not merged. Step 9 is on branch `tapemenu`. Next : step 10, the timing.
+Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5 merged (PR #8). Step 7 merged (PR #11). Step 8 merged (PR #12). The 4001's specification, rewritten, is on branch `spec4001`, not merged. Step 9 is on branch `tapemenu`, step 10 on `timing`. Next : step 11, the documents.
+
+## Step 10 (done, branch `timing`)
+
+- Escape in the video of a real machine, its pitches, delays and tape, against the emulator : the same to 0.3% (`hardware.md`, Timing). The clock stays 2.51748MHz.
+- Mended : the tape's times were 0.2% out against the voice's, so in real time the voice ran late, by 0.4s at Escape's end and 0.5s at Sub-Chase's ; a byte is 5.05ms, the recordings' average (was 5.08) ; the part of a cycle a frame, and its last instruction's overrun, are carried to the next.
+- Found : the display gives way to the CPU (specks in the picture). The colours : Emma 02's kept, the real green is yellower.
 
 ## Step 9 (done, branch `tapemenu`)
 

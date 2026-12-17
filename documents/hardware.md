@@ -10,7 +10,7 @@ Compiled from these sources, marked where it matters :
 - **DEC** : our own decoding of the three recordings (`source/scripts/cvtape.py`), 17th December 2026.
 - **VID** : a real Cybervision running : Matt Pilz, "CyberVision 2001: April Repair Effort and Demonstration", `https://www.youtube.com/watch?v=Ny_wlzNvWjs`, Escape from about 1:00. The reference for what the emulator should look and sound like : the colours, where the picture sits, Escape's keys, its speed, the sound. Frames looked at : section Display.
 
-Nothing here was measured on a machine (VID is the nearest), and there is no schematic. Where the sources disagree, or something is a guess, it says so. Kept up to date as the work finds more (the plan's section 3.7) ; each change dated in the list at the end.
+Nothing here was measured on a machine but what VID's sound and picture give (section Timing), and there is no schematic. Where the sources disagree, or something is a guess, it says so. Kept up to date as the work finds more (the plan's section 3.7) ; each change dated in the list at the end.
 
 ## Summary
 
@@ -76,13 +76,13 @@ Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `
 - **The chip** : the SN76430N (U80) is a sync generator, colour generator and video mixer for 1970s TV games, not a display controller : the dots come from logic reading the video RAM. No original data sheet is known. Horizontal sync about 4.85µs, vertical sync 3 lines, blanking 19 lines, colour burst 14 cycles (CIC, from "How to Repair Video Games", 1978).
 - **Frame** : NTSC, 60Hz (the 3.58MHz crystal). Whether the CPU can tell where the picture is : not known. EMMA redraws once a field.
 - **What a real one shows** (VID, Escape, looked at frame by frame 17th December 2026) :
-  - Four colours on black, as EMMA : **white** (most text), a **light yellow-green** (highlighted text : "ESCAPE", "1. ONE", "2. NO"), **yellow** (the game's frame and scores) and a **pink-red** (the title's bricks : pinkish white faces, red edges ; the stripes in the game). So EMMA's choice, pink for the fourth, looks right ; green is yellower than EMMA's pure $00FF00. To settle with better pictures.
+  - Four colours on black, as EMMA : **white** (most text), a **light yellow-green** (highlighted text : "ESCAPE", "1. ONE", "2. NO"), **yellow** (the game's frame and scores) and a **pink-red** (the title's bricks : pinkish white faces, red edges ; the stripes in the game). So EMMA's choice, pink for the fourth, looks right ; green is yellower than EMMA's pure $00FF00. To settle with better pictures (step 10 looked again, at text with all four together : the same four, the second an amber yellow, the green a yellow-green, the fourth a very pale pink).
   - Text : about 4 dots wide and 5 high a character, so 2 cells across and 2 down (with gaps), as the ROM's own text ; about 16 characters a line on the text screens. A solid block after a question is the cursor (it may flash : not seen yet).
   - The picture does not fill the television : a black border all round, wider at the sides.
   - Escape's title is a wall of bricks with "ESCAPE!" in a hole ; then questions (one or two players, the player's initials, instructions ?), "NOW BUILDING ESCAPE WALLS... ONE MOMENT...", "CHOOSE A FIELD : 1. COLDITZ 2. DEVILS ISLAND 3. STALAG 17", and the game : two players (CYB, the machine, and the initials) with scores at the top in a yellow frame, a field on the left, coloured stripes on the right.
   - Answers are given by the number keys. The pad seen is the 40-key one, in a black frame.
 - **The picture's timing** (4001) : a 3.58MHz oscillator and TV sync generator, then a 6.04MHz phase locked loop, then display address counters. 6.04MHz is likely the dot clock or a multiple. The CPU has its own clock.
-- **Sharing the memory** (4001) : the display memory is reached by the CPU and the display through a multiplexer. Whether the CPU waits, or the picture misses a byte, is not shown.
+- **Sharing the memory** (4001) : the display memory is reached by the CPU and the display through a multiplexer. Not shown which waits, but VID answers it : white specks are scattered over the picture just while the CPU is writing to it (Escape's title coming off the tape, each new screen of text), so **the picture misses a byte** and the CPU doesn't wait. The emulator doesn't show the specks.
 - **Text** : drawn in blocks from the ROM's own character table : each character a column of bytes using their low six bits (ROM).
 
 ## Keypads
@@ -129,6 +129,23 @@ Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `
   When the last is in, the ROM stops the motor and jumps to $0500 with P = 0, X = D (RD = $07FF). No checksum. Checked by running the ROM's loader on the emulator's 1802 with a made-up tape. The whole ROM, commented : [rom.asm](rom.asm).
 - Programs in RAM work the tape themselves too : EMMA marks $0668 (fast forward) and $0089 (record) in RAM.
 
+## Timing
+
+A real machine (VID, its sound and frames) against the emulator, 17th December 2026, the CPU at 2.51748MHz (EMMA) and the tape in real time :
+
+| | VID | Emulator | |
+| --- | --- | --- | --- |
+| Escape's bounces (median of about 40 pieces of sound each) | 240.2Hz | 240.2Hz | CPU |
+| | 896.9Hz | 899.1Hz | CPU : 0.2% |
+| | 1,650.5Hz | 1,656.0Hz | CPU : 0.3% |
+| "THANK YOU" on the screen | 2.06s | 2.06s | CPU |
+| "NOW BUILDING ESCAPE WALLS" until it is wiped | 13.5s | 13.6s | tape (about 10s of it) and CPU |
+| The tape's 1 tone, heard in the sound | 1,959Hz | 1,967Hz nominal | the deck's speed |
+
+(The video's frames are 0.04s apart ; its own clock isn't known to better than 0.1% or so.) So the CPU's clock is 2.517MHz to about 0.3%, perhaps a little less, and it isn't slowed by the display.
+
+The recordings' bytes come every 5.04-5.07ms (Escape, Sub-Chase) and 5.15ms (Dollarwatch) : decks differ by a percent or two. The emulator uses 5.05ms.
+
 ## Sound
 
 The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. DEC (step 8) agrees : Escape's and Sub-Chase's note routine ($056F) plays a list of note bytes n, each by counting a byte down from $FF to 0 through `OUT 4` with a delay of n between : bit 0 changes at every step, a square wave with a half period of 14 + 4n machine cycles, 255 half periods a note (so low notes last longer). Escape's title plays 648Hz (n = 57) ; its game 240, 900 and 1,656Hz.
@@ -156,6 +173,7 @@ The tape's voice is on the recording's left channel, heard (in real time) throug
 
 ## Changes
 
+- 17th December 2026 : the speed checked against VID (Timing) ; the picture, not the CPU, gives way when both want the display memory (Display) ; from VID.
 - 17th December 2026 : the speaker's square wave and the note routine (Sound), from DEC.
 - 17th December 2026 : the motor's coasting, the programs' own loads, cue blocks, the ports the programs use (Cassette), from DEC.
 - 17th December 2026 : the tape's bits and bytes (Cassette), from DEC.

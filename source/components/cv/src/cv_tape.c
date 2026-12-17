@@ -19,8 +19,9 @@
 //      (ms from the tape's start) its first byte begins.
 //
 //      The deck moves only while the motor (Q) is on. Its position is counted in machine
-//      cycles. A byte takes 10 bits at 1967 baud, 5.08ms : 1,600 machine cycles. So the
-//      n-th byte of a block is there 1,600 x (n + 1) cycles after the block's time.
+//      cycles. A byte takes 5.05ms, 1,590 machine cycles : what Escape's and Sub-Chase's
+//      recordings average (10 bits at 1967 baud would be 5.08). So the n-th byte of a block
+//      is there 1,590 x (n + 1) cycles after the block's time.
 //
 //      Real time : each byte comes when the tape reaches it. If the last one wasn't read,
 //      it is lost, as on the real machine (counted, and logged once).
@@ -45,8 +46,8 @@
 #include "cpu_module.h"
 #include "cv_module.h"
 
-#define BYTE_CYCLES     (1600)                                                      // 5.08ms of machine cycles
-#define CYCLES_PER_MS   (CV_CLOCK_HZ / 8 / 1000)                                    // 314
+#define BYTE_CYCLES     (1590)                                                      // 5.05ms of machine cycles
+#define CYCLES_PER_MS   (CV_CLOCK_HZ / 8 / 1000)                                    // 314 (and a bit : only for short times)
 #define MAX_TAPE        (256 * 1024)                                                // Biggest .cvt
 #define HEADER_SIZE     (2048)
 #define COAST_CYCLES    (100 * CYCLES_PER_MS)                                       // The tape runs on, the motor off
@@ -63,6 +64,17 @@ static bool fast = true;
 static uint32_t lost;                                                               // Bytes not read in time
 static char header[HEADER_SIZE];                                                    // The .cvt's header text
 static char tapeName[FS_MAXFILENAMESIZE+1];
+
+/**
+ * @brief      Times from the tape's start, ms to machine cycles and back : exactly, as they
+ *             are compared with the voice's over minutes.
+ */
+static uint32_t _Cycles(uint32_t ms) {
+    return (uint32_t)((uint64_t)ms * (CV_CLOCK_HZ / 8) / 1000);
+}
+static uint32_t _Ms(uint32_t cycles) {
+    return (uint32_t)((uint64_t)cycles * 1000 / (CV_CLOCK_HZ / 8));
+}
 
 /**
  * @brief      Empty the deck.
@@ -109,7 +121,7 @@ void CVTapeAppendByte(uint8_t value,uint32_t endUs) {
     }
     lastUs = endUs;
     bytes[count] = value;
-    arrives[count++] = blockMs * CYCLES_PER_MS + (++blockIndex) * BYTE_CYCLES;
+    arrives[count++] = _Cycles(blockMs) + (++blockIndex) * BYTE_CYCLES;
 }
 
 /**
@@ -152,7 +164,7 @@ bool CVTapeInsert(const char *name) {
         p += 6;
         for (uint32_t i = 0;i < length && p < (uint32_t)size;i++) {
             bytes[count] = data[p++];
-            arrives[count++] = ms * CYCLES_PER_MS + (i + 1) * BYTE_CYCLES;
+            arrives[count++] = _Cycles(ms) + (i + 1) * BYTE_CYCLES;
         }
     }
     free(data);
@@ -161,7 +173,7 @@ bool CVTapeInsert(const char *name) {
     char keys[256];                                                                 // Its own keys, if it has any
     if (CVTapeKey("keys",keys,sizeof(keys)) && !CVKeypadSetKeys(keys)) LOG("Tape %s : its keys line is wrong",name);
     LOG("Tape %s : %u bytes, %u.%us",name,(unsigned)count,
-        (unsigned)(count ? arrives[count-1] / CYCLES_PER_MS / 1000 : 0),(unsigned)(count ? arrives[count-1] / CYCLES_PER_MS / 100 % 10 : 0));
+        (unsigned)(CVTapeLengthMs() / 1000),(unsigned)(CVTapeLengthMs() / 100 % 10));
     return true;
 }
 
@@ -241,7 +253,7 @@ void CVTapeRun(int cycles) {
     position += cycles;
     while (next < count && arrives[next] <= position) {                             // What the tape has reached
         if (cpu1802.ef & CPU_EF2) {
-            if (lost++ == 0) LOG("Tape : a byte not read in time, at %ums",(unsigned)(position / CYCLES_PER_MS));
+            if (lost++ == 0) LOG("Tape : a byte not read in time, at %ums",(unsigned)_Ms(position));
         }
         latch = bytes[next++];
         CPUSetEF(CPU_EF2,true);
@@ -272,10 +284,10 @@ uint32_t CVTapePositionCycles(void) {
     return position;
 }
 uint32_t CVTapePositionMs(void) {
-    return position / CYCLES_PER_MS;
+    return _Ms(position);
 }
 uint32_t CVTapeLengthMs(void) {
-    return count ? arrives[count-1] / CYCLES_PER_MS : 0;
+    return count ? _Ms(arrives[count-1]) : 0;
 }
 
 /**

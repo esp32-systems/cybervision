@@ -19,7 +19,7 @@
 #define CV_RAM_SIZE         (0x1000)                                                // $0000-$0FFF, the screen included
 #define CV_CLOCK_HZ         (2517480)                                               // The CPU's clock (Emma 02's figure)
 #define CV_FRAME_RATE       (60)                                                    // NTSC
-#define CV_FRAME_CYCLES     (CV_CLOCK_HZ / 8 / CV_FRAME_RATE)                       // Machine cycles a frame : 5,244
+#define CV_FRAME_CYCLES     (CV_CLOCK_HZ / 8 / CV_FRAME_RATE)                       // Machine cycles a frame : 5,244 (and 3/4 : cv_machine.c)
 
 //
 //      The machine (cv_machine.c)
