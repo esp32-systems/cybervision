@@ -20,6 +20,9 @@ set(LIBRARY_PARTS common display usb keyboard hid sound storage cpu1802 control 
 set(LIBRARY_SOURCES "")
 set(LIBRARY_INCLUDES include)
 foreach(part ${LIBRARY_PARTS})
+    if (NOT EXISTS ${CMAKE_CURRENT_LIST_DIR}/${part}/include)                       # A part still to come (ESP-IDF
+        continue()                                                                  # refuses a missing include directory).
+    endif()
     file(GLOB_RECURSE part_sources ${CMAKE_CURRENT_LIST_DIR}/${part}/src/*.c ${CMAKE_CURRENT_LIST_DIR}/${part}/src/*.[sS])
     list(APPEND LIBRARY_SOURCES ${part_sources})
     list(APPEND LIBRARY_INCLUDES ${part}/include)
