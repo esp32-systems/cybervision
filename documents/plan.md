@@ -26,11 +26,11 @@ What is known so far :
 
 | | |
 | --- | --- |
-| Memory | Data RAM $0000-$07FF (the ROM's stack from $07FF down ; programs from $0005), video RAM $0800-$0FFF. ROM $8000-$83FF ; the 1802 starts at 0, so the machine must put the ROM there at reset (how : section 3.2) |
+| Memory | Data RAM $0000-$07FF (the ROM's stack from $07FF down ; programs run at $0500), video RAM $0800-$0FFF. ROM $8000-$83FF ; the 1802 starts at 0, so the machine must put the ROM there at reset (how : section 3.2) |
 | Display | $0800-$0FFF : 64 x 32 cells, one byte each. Bits 7-6 the colour, bits 5-0 a 2 x 3 block of dots (bits 4,5 the top row, 2,3 the middle, 0,1 the bottom). 128 x 96 dots ; the ROM's comments agree ("64 (63 used) bytes per 3 screen lines", "32 * 3 lines = 96 lines"). The ROM's text is drawn in these blocks from its own character table |
 | Keypads | Two pads, 40 keys each (an 8 x 5 matrix, CD4532B encoder) : A-Z, 0-9, ON, OFF, CLEAR, ENTER. No arrows. `INP 1` reads the code, bit 7 set for the second pad ; EF3 says a key is ready. The ROM reads `INP 1`, waits on `BN3`, reads `INP 1` again ($812A) ; its code table is at $81D4 |
 | Cassette | FSK, 1967Hz and 3934Hz, a start bit (1), 8 data bits, the stop bit ignored (Emma 02). Byte-wide to the CPU : EF2 says a byte is ready, `INP 2` reads it ($80D0). `SEQ` starts the motor ($804E), `REQ` stops it ($80C6) |
-| Tape format | From the ROM's loader : up to 255 bytes of anything, then $A5 $A5 (else "CHECK THE TAPE", and a key restarts), "STANDBY", then for each program : start address, end address (high byte first), a flag (not zero : another program follows), then the bytes from start to end. When the last is in, the motor stops and the ROM jumps to $0005 (an `LBR` it builds at $07FD) |
+| Tape format | From the ROM's loader : up to 255 bytes of anything, then $A5 $A5 (else "CHECK THE TAPE", and a key restarts), "STAND BY", a byte not used, then for each program : start address, end address (high byte first), a flag (not zero : another program follows), then the bytes from start to end. When the last is in, the motor stops and the ROM jumps to $0500 (an `LBR` it builds at $07FD). The ROM commented : `documents/rom.asm` |
 | Sound | Not in the ROM. Emma 02 : a bit on `OUT 4` bit 0. The logic board has "audio decoding" ; programs' own sound, if any, to be found from the tapes |
 | EF lines at reset | EF1 1, EF2 1, EF3 0, EF4 1 (Emma 02) |
 

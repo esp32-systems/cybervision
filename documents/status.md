@@ -8,14 +8,22 @@ Written 17th December 2026. The plan is `documents/plan.md` ; its order of work 
 | --- | --- | --- |
 | - | The plan and this file, the ROM in `roms/`, `cybersettes.pdf` | 17th December 2026, PR #1 |
 | - | `documents/cybersettes.pdf` : the 40 Cybersettes from the 1978 Montgomery Ward catalogue, the Introductory Cybersette's eight programs, five screens and both catalogue pages | 17th December 2026 |
+| 1 | The skeleton (the board check still to do), and the board build's fix with `documents/4001.md` | 17th December 2026, PRs #2, #3 |
 
 The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybervision` is its checkout.
 
 ## Where it stopped (17th December 2026)
 
-The plan is written and updated with the CyberVision Information Center and the COSMAC ELF gallery ; nothing is built. The plan's decisions are all made (section 7) : the ROM and tapes committed (tapes as `.cvt`, the `.wav` originals local in `tapes/wav/`, ignored), fast mode the default, the reset by mirroring the ROM. Next is step 1, the skeleton.
+Step 1 (the skeleton) is merged, to be checked on the board. Step 2 (the 1802) is written and tested on the PC, on branch `cpu1802`, with the ROM's disassembly. Next : its PR, then step 3, the machine (cvvideo and cv : keypads and tape on the EF lines).
 
-## Step 1 (in progress, branch `skeleton`)
+## Step 2 (in progress, branch `cpu1802`)
+
+- `source/components/cpu1802` : the COMX's 1802 (`cpu_execute.h`, the instructions unchanged), with the DAI's breakpoints and `CPUStopExecution`, `$68` a NOP. The disassembler (`src/cpu_disassemble.c`, the COMX's, given a reader ; SCRT's CALL / RETN only if set up), and the DAI's debugger on F10 with the 1802's registers (R0-RF, P highlighted, X marked ; D DF P X T IE Q EF INT IDLE ; M(R(X))). F8 steps over a SEP to another register.
+- `test/` : `make` runs 336 checks of every opcode against the data sheet (all 256 run) : all pass.
+- The app runs the ROM : 4K RAM, the ROM mirrored at $0000 until the first fetch from $8000, 60 frames of 5,244 machine cycles. It clears the screen and shows CYBERVISION in colour 3 (the screenshot matches), then waits for a tape. The 1802 flat out on the PC : 543 times the Cybervision's speed. Board : compiles ; not run there.
+- `documents/rom.asm` : the ROM disassembled and commented, by `source/scripts/disrom.py` (the comments in `disrom_notes.py`, ours). It found that programs run at **$0500**, not $0005 as written before, and that a byte after the sync is read and not used : checked by running the loader on a made-up tape. hardware.md and the plan are corrected.
+
+## Step 1 (done but for the board, branch `skeleton`, merged)
 
 - Copied from the DAI's `main` : the environment, the hardware layer (common display usb keyboard hid sound storage), the SDL3 runtime, `bin2c.py`, the top `Makefile`. `control` and `control.py` from the DAI's step 1 (the generic commands : the link, the files, SHOT, KEY, PAUSE, RESUME ; HELLO answers CVCONTROL), as the DAI's `main` versions are full of the DAI's own. `daipc.h` is `cvpc.h`, `daipc_download` is `cvpc_download`, the window is "Cybervision Runtime System". The part lists name `cpu1802 control cvvideo cv`, which come in the next steps.
 - `source/apps/cybervision` : a test pattern drawn as the machine's display will be (a 64 x 32 video RAM, 2 x 3 blocks of 8 x 8 pixels, bits 7-6 the colour) : the four colours, all 64 block patterns in each, "CV". The ROM is built in (`cybervision_rom.c`, by `bin2c.py`).
@@ -27,7 +35,7 @@ The plan is written and updated with the CyberVision Information Center and the 
 - **Emma 02's machine files** (`data/Xml/Cybervision/*.xml`, in the v2.00.23 Linux package of `github.com/etxmato/emma_02_installation`) : 1802 at 2.51748MHz, ROM $8000-$83FF, RAM $0000-$0FFF, start at $8000, EF1/2/4 high and EF3 low at reset, the keypad on `INP 1` / EF3 (bit 7 the second pad), the cassette on `INP 2` / EF2 (FSK 1967 / 3934Hz, start bit 1, 8 data bits, data right, voice left), sound a bit on `OUT 4`.
 - **The display**, from Emma 02's `src/sn76430n.cpp` (read, not copied) : $0800-$0FFF, 64 x 32 cells of 2 x 3 dots, colour in bits 7-6, dots in bits 5-0. 128 x 96, which is 1024 x 768 at 8 times.
 - **The CyberVision Information Center** (`https://cybervision.mattpilz.com/`) : the chip list (2K data RAM + 2K video RAM in 2101s, CDP1834 ROM, four CDP1852 ports, CD4532B keypad encoder, SN76430N sync / colour generator with a 3.58MHz crystal : NTSC), the keypads (two 40-key pads, 8 x 5, no arrows ; codes in the ROM at $81D4), high resolution logic board photographs (a zip), data sheets, and `downloads/CyberVision 2001 (ROM).zip` : 2708 / 2716 / 2732 images and a commented disassembly. Its 2708 image is the same as Emma 02's (SHA-1 `ea81c028e1d88571b9d0dcc47d52ab9d0ac390b6`). No schematic, tape timing, sound or software list.
-- **The ROM**, from that disassembly : it uses only Q (the motor : `SEQ` $804E, `REQ` $80C6), EF2 / `INP 2` (a tape byte, $80D0) and EF3 / `INP 1` (a key, $812A). The loader : $A5 $A5 within 255 bytes (else "CHECK THE TAPE"), "STANDBY", then programs as start, end, more-flag, bytes ; it runs the program at $0005. My own quick disassembly had shown `OUT 2`, `INP 5`, `OUT 7` and others : they were bytes in its data tables, and are gone from the plan.
+- **The ROM**, from that disassembly : it uses only Q (the motor : `SEQ` $804E, `REQ` $80C6), EF2 / `INP 2` (a tape byte, $80D0) and EF3 / `INP 1` (a key, $812A). The loader : $A5 $A5 within 255 bytes (else "CHECK THE TAPE"), "STAND BY", a byte not used, then programs as start, end, more-flag, bytes ; it runs the program at $0500 (corrected : `rom.asm`). My own quick disassembly had shown `OUT 2`, `INP 5`, `OUT 7` and others : they were bytes in its data tables, and are gone from the plan.
 - **The COSMAC ELF gallery** (`http://www.cosmacelf.com/gallery/cybervision/` : its https certificate has expired, http works) : photographs of the 2001 and 3001, a 4001 prototype and its block diagram, and the Wards 1978 catalogue pages 2 and 3 (485 x 640 only : no larger copies on the site). The Cybersette list was read from page 3.
 - **The tapes** : `wave/` in `emma_02_installation` has `Dollarwatch.wav`, `Escape.wav`, `Sub-Chase.wav` for the Cybervision ; the rest there are FRED tapes. "Introductory Series 1 - Side A" is named by Emma 02 but not there. Of the catalogue's 40 titles only Escape (107) is known as a recording.
 - Matt Powers' history of the Cybervision (Gamasutra, 2014, linked from the gallery) is gone : its address now goes to Game Developer's index.

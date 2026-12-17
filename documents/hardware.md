@@ -30,13 +30,13 @@ Nothing here was measured on a machine (VID is the nearest), and there is no sch
 
 | Address | | Source |
 | --- | --- | --- |
-| $0000-$07FF | Data RAM. The ROM's stack grows down from $07FF ; programs from tape are run at $0005 | ROM |
+| $0000-$07FF | Data RAM. The ROM's stack grows down from $07FF ; programs from tape are run at $0500 | ROM |
 | $0800-$0FFF | Video RAM (section Display) | ROM, EMMA |
 | $1000-$7FFF | Not known : nothing, or mirrors of the RAM. EMMA : nothing | - |
 | $8000-$83FF | ROM | ROM, EMMA |
 | $8400-$FFFF | Not known : nothing, or mirrors of the ROM | - |
 
-The ROM's own RAM use : RF the stack pointer at $07FF ; the `LBR $0005` it builds at $07FD-$07FF to run a loaded program ; RD used as a pointer for tape input from $07FF (ROM).
+The ROM's own RAM use : RF the stack pointer at $07FF ; the `LBR $0500` it builds at $07FD-$07FF (from RB, set to $0500 at reset) to run a loaded program ; RD used as a pointer for tape input from $07FF (ROM).
 
 ## At reset
 
@@ -112,7 +112,8 @@ Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `
 
   ```
   anything            up to 255 bytes until the first $A5 (else "CHECK THE TAPE" ; a key restarts)
-  $A5 $A5             the sync ; the ROM shows "STANDBY . . ."
+  $A5 $A5             the sync ; the ROM shows "STAND BY . . ."
+  spare               1 byte, read and not used
   start               2 bytes, high first : where the program goes
   end                 2 bytes, high first : its last byte
   more                1 byte : not 0 if another program follows
@@ -120,7 +121,7 @@ Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `
   (start, end, more, data again, while more is not 0)
   ```
 
-  When the last is in, the ROM stops the motor and jumps to $0005. No checksum.
+  When the last is in, the ROM stops the motor and jumps to $0500 with P = 0, X = D (RD = $07FF). No checksum. Checked by running the ROM's loader on the emulator's 1802 with a made-up tape. The whole ROM, commented : [rom.asm](rom.asm).
 - Programs in RAM work the tape themselves too : EMMA marks $0668 (fast forward) and $0089 (record) in RAM.
 
 ## Sound
@@ -148,4 +149,5 @@ The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. The 4001's diagram has a 
 
 ## Changes
 
+- 17th December 2026 : the ROM disassembled (rom.asm) : programs run at $0500, not $0005 as written before ; the spare byte after the sync.
 - 17th December 2026 : written, from the ROM, CIC, EMMA and CAT. VID added as a source, and what its frames show (Display). What the 4001's diagram says about the 2001 (Display, Cassette, Sound).
