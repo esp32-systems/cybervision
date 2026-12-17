@@ -2,7 +2,7 @@
 # *******************************************************************************************
 #
 #       Name :      makefont4001.py
-#       Purpose :   The 4001's character ROM (documents/4001.md) : 64 characters of 8 x 6.
+#       Purpose :   The 4001's character ROM (documents/4001.md) : 128 characters of 8 x 6.
 #       Date :      17th December 2026
 #       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 #
@@ -10,25 +10,30 @@
 # *******************************************************************************************
 #
 #       python3 source/scripts/makefont4001.py roms/font4001.bin documents/font4001.png
+#                                                                documents/screen4001.jpg
 #
-#       The 4001's text (documents/4001.md) : 32 x 16 characters, 6-bit ASCII (ASCII $20-$5F
-#       AND $3F : $00 '@', $01-$1A 'A'-'Z', $20 space, $30 '0'), the codes of Signetics' 2513
-#       character generator. The display's 96 rows of blocks are the pixel rows : a character
-#       is 8 x 6 pixels, a pixel half a block across and a block high. Its top half (3 rows)
+#       The 4001's text (documents/4001.md) : 32 x 16 characters, 7-bit ASCII, bit 7 of the
+#       byte inverting it. The display's 96 rows of blocks are the pixel rows : a character is
+#       8 x 6 pixels, a pixel half a block across and a block high. Its top half (3 rows)
 #       comes from the first of a pair of cell rows, its bottom half from the second.
 #
-#       The glyphs are 5 x 5, drawn here after the 2513's 5 x 7 shapes, in columns 1-5 and
-#       rows 0-4 of the character ; row 5 (the bottom cell row's third block row) is the
-#       background, the gap between lines.
+#       The glyphs are 5 x 5, in columns 1-5 and rows 0-4 of the character ; row 5 (the bottom
+#       cell row's third block row) is the background, the gap between lines. $20-$5F are
+#       drawn here after the shapes of Signetics' 2513 (CM2140, 5 x 7, upper case only) ;
+#       $60-$7E, which it hasn't, in the same style : lower case 4 rows high, the descenders
+#       raised to fit. $00-$1F and $7F are blank.
 #
-#       The ROM, 512 bytes : the address is code x 8 + half x 4 + row : half 0 the top cell
+#       The ROM, 1024 bytes : the address is code x 8 + half x 4 + row : half 0 the top cell
 #       row (the character's rows 0-2), 1 the bottom (rows 3-5), row 0-2 within it ; row 3 of
-#       each half is never read (0). A byte a row, bit 7 the left pixel.
+#       each half is never read (0). A byte a row, bit 7 the left pixel. Inverting is done
+#       after the ROM, so it isn't in it.
 #
-#       The picture : the 64 characters in code order, 8 a row, a pixel 6 x 12 screen pixels
-#       (as on the television : half a block wide, a block high), the code above each.
+#       The pictures : the characters $20-$7F in code order, 8 a row, a pixel 6 x 12 screen
+#       pixels (as on the television : half a block wide, a block high), the code above each ;
+#       and a screen of random characters, some inverted, as the television would show it
+#       (1024 x 768, a character 32 x 48).
 #
-import sys
+import random,sys
 
 GLYPHS = {
     "@":  [".###.","#.#.#","#.###","#....",".###."],
@@ -95,15 +100,44 @@ GLYPHS = {
     "=":  [".....","#####",".....","#####","....."],
     ">":  [".#...","..#..","...#.","..#..",".#..."],
     "?":  [".###.","#...#","..##.",".....","..#.."],
+    "`":  [".#...","..#..",".....",".....","....."],
+    "a":  [".....",".##.#","#..##","#..##",".##.#"],
+    "b":  ["#....","####.","#...#","#...#","####."],
+    "c":  [".....",".####","#....","#....",".####"],
+    "d":  ["....#",".####","#...#","#...#",".####"],
+    "e":  [".....",".###.","#####","#....",".###."],
+    "f":  ["..##.",".#...","###..",".#...",".#..."],
+    "g":  [".....",".####","#...#",".####","..##."],
+    "h":  ["#....","####.","#...#","#...#","#...#"],
+    "i":  ["..#..",".....",".##..","..#..",".###."],
+    "j":  ["...#.",".....","...#.","...#.",".##.."],
+    "k":  ["#....","#..#.","###..","#.#..","#..#."],
+    "l":  [".##..","..#..","..#..","..#..",".###."],
+    "m":  [".....","####.","#.#.#","#.#.#","#.#.#"],
+    "n":  [".....","####.","#...#","#...#","#...#"],
+    "o":  [".....",".###.","#...#","#...#",".###."],
+    "p":  [".....","####.","#...#","####.","#...."],
+    "q":  [".....",".####","#...#",".####","....#"],
+    "r":  [".....","#.##.","##..#","#....","#...."],
+    "s":  [".....",".####",".##..","..##.","####."],
+    "t":  [".#...","####.",".#...",".#..#","..##."],
+    "u":  [".....","#...#","#...#","#..##",".##.#"],
+    "v":  [".....","#...#","#...#",".#.#.","..#.."],
+    "w":  [".....","#...#","#.#.#","#.#.#",".#.#."],
+    "x":  [".....","#..#.",".##..",".##..","#..#."],
+    "y":  [".....","#...#",".#.#.","..#..","##..."],
+    "z":  [".....","####.","..#..",".#...","####."],
+    "{":  ["..##.","..#..",".#...","..#..","..##."],
+    "|":  ["..#..","..#..","..#..","..#..","..#.."],
+    "}":  [".##..","..#..","...#.","..#..",".##.."],
+    "~":  [".....",".#...","#.#.#","...#.","....."],
 }
 
-ORDER = "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_ !\"#$%&'()*+,-./0123456789:;<=>?"     # Codes $00-$3F
-
 def rom():
-    """The 512 bytes."""
-    out = bytearray(512)
-    for code,ch in enumerate(ORDER):
-        rows = GLYPHS[ch]
+    """The 1024 bytes."""
+    out = bytearray(1024)
+    for ch,rows in GLYPHS.items():
+        code = ord(ch)
         assert len(rows) == 5 and all(len(r) == 5 for r in rows),ch
         for row in range(5):                                                # Row 5 : the background
             byte = 0
@@ -112,33 +146,54 @@ def rom():
             out[code * 8 + (row // 3) * 4 + row % 3] = byte
     return bytes(out)
 
-def row_of(data,code,row):
-    """A character's row 0-5, from the ROM."""
-    return data[code * 8 + (row // 3) * 4 + row % 3]
+def row_of(data,byte,row):
+    """Row 0-5 of a byte of the screen : its character, from the ROM, inverted by bit 7."""
+    code = byte & 0x7F
+    return data[code * 8 + (row // 3) * 4 + row % 3] ^ (0xFF if byte & 0x80 else 0)
+
+def draw(d,data,byte,ox,oy,px,py):
+    """A character, a pixel px x py screen pixels."""
+    for row in range(6):
+        bits = row_of(data,byte,row)
+        for c in range(8):
+            if bits & (0x80 >> c):
+                d.rectangle([ox + c * px,oy + row * py,ox + (c + 1) * px - 1,oy + (row + 1) * py - 1],fill=(255,255,255))
 
 def picture(data,name):
-    """The 64 characters, 8 a row, with their codes."""
+    """The characters $20-$7F, 8 a row, with their codes."""
     from PIL import Image,ImageDraw
     PX,PY = 6,12                                                            # Screen pixels a font pixel
     CW,CH = 8 * PX,6 * PY
     BW,BH = CW + 40,CH + 34
-    im = Image.new("RGB",(8 * BW + 32,8 * BH + 24),(24,24,40))
+    im = Image.new("RGB",(8 * BW + 32,12 * BH + 24),(24,24,40))
     d = ImageDraw.Draw(im)
-    for i,ch in enumerate(ORDER):
+    for i in range(96):
+        code = 0x20 + i
         ox = 24 + (i % 8) * BW
         oy = 16 + (i // 8) * BH
-        d.text((ox,oy),"$%02X %s" % (i,ch if ch != " " else "space"),fill=(160,200,160))
+        label = { 0x20:"space",0x7F:"DEL" }.get(code,chr(code))
+        d.text((ox,oy),"$%02X %s" % (code,label),fill=(160,200,160))
         top = oy + 16
         d.rectangle([ox - 1,top - 1,ox + CW,top + CH],fill=(0,0,0),outline=(70,70,100))
         d.line([ox - 4,top + 3 * PY,ox - 2,top + 3 * PY],fill=(120,120,160))     # The two cell rows
-        for row in range(6):
-            for c in range(8):
-                if row_of(data,i,row) & (0x80 >> c):
-                    d.rectangle([ox + c * PX,top + row * PY,ox + c * PX + PX - 1,top + row * PY + PY - 1],fill=(255,255,255))
+        draw(d,data,code,ox,top,PX,PY)
     im.save(name)
+
+def screen(data,name):
+    """32 x 16 random characters, about one in five inverted, as the television shows them."""
+    from PIL import Image,ImageDraw
+    r = random.Random(4001)                                                 # (The same each time.)
+    im = Image.new("RGB",(1024,768),(0,0,0))
+    d = ImageDraw.Draw(im)
+    for y in range(16):
+        for x in range(32):
+            byte = r.randrange(0x20,0x7F) | (0x80 if r.random() < 0.2 else 0)
+            draw(d,data,byte,x * 32,y * 48,4,8)
+    im.save(name,quality=92)
 
 if __name__ == "__main__":
     data = rom()
     open(sys.argv[1],"wb").write(data)
     if len(sys.argv) > 2: picture(data,sys.argv[2])
+    if len(sys.argv) > 3: screen(data,sys.argv[3])
     print("%d bytes" % len(data))

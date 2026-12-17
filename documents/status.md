@@ -31,6 +31,7 @@ Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged
 
 - One 2K display memory at $0800-$0FFF for both displays : the `OUT 1` / `OUT 2` flip-flop changes how it is shown, not what the CPU sees. No separate alpha memory at $7800 any more ; RAM may go to $7FFF.
 - The keyboard is an encoded ASCII one (likely GRI's Model 756), beside the pads, not a remapping of them. `INP 3` and EF4 for it are a guess.
+- The text is 7-bit ASCII, bit 7 inverting, no colour ; `font4001.bin` is 1K, with lower case (ours : the 2513's data sheet has none). The keyboard's bit 6 is from B6A (both cases), its codes from GRI's table.
 - The K / D / G marks and the notes are gone from `documents/4001.md`.
 
 ## Step 8 (done, PR #12)

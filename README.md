@@ -13,4 +13,4 @@ An emulator of the Cybervision 2001 (Montgomery Ward, 1978 : RCA CDP1802), for t
 | documents/tapeformat.md | The tapes : the sound, the bytes, the `.cvt` |
 | roms/cybervision2001.bin | The 1K ROM |
 | tapes/*.cvt | Dollarwatch, Escape, Sub-Chase as byte tapes (`source/scripts/cvtape.py`) |
-| roms/font4001.bin | The 4001's character ROM (ours : after the 2513's shapes, 8 x 6) : [documents/font4001.png](documents/font4001.png), a screen of it [documents/screen4001.jpg](documents/screen4001.jpg) |
+| roms/font4001.bin | The 4001's character ROM (ours : 7-bit ASCII, after the 2513's shapes, 8 x 6) : [documents/font4001.png](documents/font4001.png), a screen of it [documents/screen4001.jpg](documents/screen4001.jpg) |
