@@ -18,14 +18,22 @@ Written 17th December 2026. The plan is `documents/plan.md` ; its order of work 
 | 6 | cvtape.py, the three tapes as `.cvt`, `tapeformat.md` | 17th December 2026, PR #10 |
 | 7 | The tape deck : the three tapes load and run | 17th December 2026, PR #11 |
 | 8 | Sound : the speaker, the voice, .wav in the deck | 17th December 2026, PR #12 |
+| - | The 4001 : the keyboard found to match GRI's Model 756 (its PDFs added, then taken out again) | 17th December 2026, PRs #13, #14 |
+| - | The 4001 : Paul's rewrite of the specification ; one 2K display memory for graphics and text, an encoded keyboard | 17th December 2026, branch `spec4001` |
 
 The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybervision` is its checkout.
 
 ## Where it stopped (17th December 2026)
 
-Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5 merged (PR #8). Step 7 merged (PR #11). Step 8, sound, on branch `sound`. Next : step 9, the tape menu, the popup and cv.cfg.
+Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5 merged (PR #8). Step 7 merged (PR #11). Step 8 merged (PR #12). The 4001's specification, rewritten, is on branch `spec4001`, not merged. Next : step 9, the tape menu, the popup and cv.cfg (branch `menus` made, nothing in it yet).
 
-## Step 8 (done, branch `sound`)
+## The 4001's specification (branch `spec4001`)
+
+- One 2K display memory at $0800-$0FFF for both displays : the `OUT 1` / `OUT 2` flip-flop changes how it is shown, not what the CPU sees. No separate alpha memory at $7800 any more ; RAM may go to $7FFF.
+- The keyboard is an encoded ASCII one (likely GRI's Model 756), beside the pads, not a remapping of them. `INP 3` and EF4 for it are a guess.
+- The K / D / G marks and the notes are gone from `documents/4001.md`.
+
+## Step 8 (done, PR #12)
 
 - `cv_sound.c` : `OUT 4` bit 0 is the speaker. Each change is kept with its machine cycle (the core's own count, through the `OUT` hook), and each frame's samples are made from them (the part of each sample the bit was 1), high-pass filtered, into a ring the sound task plays from ; at most 50ms waits. Escape : its title's 648Hz tone, its game's 240, 900 and 1,656Hz bounces.
 - The voice : in real time, the left channel of the tape's recording (`voice:` in its header), from where the deck is. Escape's instructions played in real time : the voice in step with the original (checked by correlation, 6 seconds against 6).
