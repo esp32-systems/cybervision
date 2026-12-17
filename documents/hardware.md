@@ -7,6 +7,7 @@ Compiled from these sources, marked where it matters :
 - **EMMA** : Emma 02 (`github.com/etxmato/emma_02`) : its machine files (`data/Xml/Cybervision/*.xml`) and source (`src/sn76430n.cpp`, `src/cvkeypad.cpp`), read for behaviour, never copied.
 - **CAT** : the Montgomery Ward 1978 catalogue, pages 2 and 3 (`documents/cybersettes.pdf`).
 - **4001** : ARI's Cybervision 4001 system diagram (29th October 1979, COSMAC ELF gallery), "fully backward compatible" with the 2001 : `documents/4001.md`.
+- **DEC** : our own decoding of the three recordings (`source/scripts/cvtape.py`), 17th December 2026.
 - **VID** : a real Cybervision running : Matt Pilz, "CyberVision 2001: April Repair Effort and Demonstration", `https://www.youtube.com/watch?v=Ny_wlzNvWjs`, Escape from about 1:00. The reference for what the emulator should look and sound like : the colours, where the picture sits, Escape's keys, its speed, the sound. Frames looked at : section Display.
 
 Nothing here was measured on a machine (VID is the nearest), and there is no schematic. Where the sources disagree, or something is a guess, it says so. Kept up to date as the work finds more (the plan's section 3.7) ; each change dated in the list at the end.
@@ -104,8 +105,8 @@ Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `
 
 ## Cassette
 
-- **The recording** : FSK, 1967Hz and 3934Hz ; a start bit (1), 8 data bits, the stop bit ignored (EMMA's settings). Which frequency is which bit, and the bit order : to check by decoding the tapes. On the logic board : CD4098B monostables U23, U26 and a CD4034B U24 on the cassette input (CIC) ; a CA3130 (U27) and a CD4046B PLL (U84) may be the demodulator (a guess).
-- **Speed** (4001) : 2000 baud, read and write, with motor control from the CPU.
+- **The recording** (DEC) : FSK, a bit every 508us (1967 baud) : a 0 is two cycles of 3934Hz, a 1 one cycle of 1967Hz. The line rests at 0. A byte is a start bit 1, its 8 bits highest first, a stop bit 0 : 10 bits, 5.08ms (sometimes an extra 0 between bytes). EMMA's "start bit 1" agrees. All in `documents/tapeformat.md`. On the logic board : CD4098B monostables U23, U26 and a CD4034B U24 on the cassette input (CIC) ; a CA3130 (U27) and a CD4046B PLL (U84) may be the demodulator (a guess).
+- **Speed** (4001) : 2000 baud, read and write, with motor control from the CPU. (DEC : 1967 baud, a bit one cycle of the low tone.)
 - **To the CPU** : whole bytes. EF2 says one is ready, `INP 2` reads it.
 - **Channels** : data right, voice left (EMMA, CIC). The voice is played to the television ; some tapes (Dollarwatch) are mono, data only.
 - **Motor** : Q (ROM).
@@ -150,6 +151,7 @@ The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. The 4001's diagram has a 
 
 ## Changes
 
+- 17th December 2026 : the tape's bits and bytes (Cassette), from DEC.
 - 17th December 2026 : the keypad's latch (Keypads), from EMMA.
 - 17th December 2026 : the ROM disassembled (rom.asm) : programs run at $0500, not $0005 as written before ; the spare byte after the sync.
 - 17th December 2026 : written, from the ROM, CIC, EMMA and CAT. VID added as a source, and what its frames show (Display). What the 4001's diagram says about the 2001 (Display, Cassette, Sound).

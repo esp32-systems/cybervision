@@ -14,14 +14,23 @@ Written 17th December 2026. The plan is `documents/plan.md` ; its order of work 
 | - | The 4001 : a cartridge, 32 x 16 text, the character ROM (`font4001.bin`, `font4001.png`) | 17th December 2026, PR #6 |
 | 4 | The keypads | 17th December 2026, PR #7 |
 | 5 | control.py : type, screen, status, ready, regs, setreg, peek, poke, reset | 17th December 2026, PR #8 |
+| - | The 4001 : 8 x 6 characters, the 5 x 5 font back | 17th December 2026, PR #9 |
+| 6 | cvtape.py, the three tapes as `.cvt`, `tapeformat.md` | 17th December 2026, PR #10 |
 
 The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybervision` is its checkout.
 
 ## Where it stopped (17th December 2026)
 
-Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5, control.py, on branch `control`. Next : step 6, cvtape.py.
+Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5 merged (PR #8). Step 6, cvtape.py, on branch `cvtape`. Next : step 7, the tape in the emulator.
 
-## Step 5 (done, branch `control`)
+## Step 6 (done, branch `cvtape`)
+
+- `source/scripts/cvtape.py` : decode (`.wav` to `.cvt`), list (with the ROM's loader run over it), wav (back to a recording), set (the header). `documents/tapeformat.md` : the sound, the bytes, what the three recordings hold, the `.cvt`.
+- The format, found : a bit every 508us, a 0 two cycles of 3934Hz, a 1 one of 1967Hz ; a byte a start bit 1, 8 bits highest first, a stop bit 0.
+- `tapes/` : dollarwatch.cvt, escape.cvt, sub-chase.cvt. Each one's first program is $0000-$07FF, run at $0500 ; Escape and Sub-Chase load more themselves. Sub-Chase is a whole side ; its last two loads repeat earlier ones with dropouts.
+- Checked : the three decoded, made back into `.wav` and decoded again, the same bytes.
+
+## Step 5 (done, PR #8)
 
 - `control.c` : STATUS (paused, typing, ready, and what the ROM waits for : a key at its BN3, a tape at its BN2), TYPE, SCREEN (the video RAM), REGS, SETREG, PEEK, POKE, RESET. `cv_type.c` : typing on the keypads, each key held 3 frames and the next only once the last is read.
 - `control.py` : type (with \\n ENT, \\b OFF, \\e CLR, {2} the second pad), screen (the cells as Unicode's 2 x 3 sextant blocks, -c in colour), status, ready [-w], regs, setreg, peek, poke, reset. The debugger on F10 and `-debug` came with step 2.
