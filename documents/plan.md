@@ -9,6 +9,7 @@ The first goal is **the whole machine, from tape** : the 1802, 4K of RAM, the 1K
 - **RCA mnemonics** for the 1802 (`LDI`, `PLO`, `SEP`, `BN2` ...), as the COMX's disassembler shows them, with the Standard Call and Return Technique's `CALL` / `RETN` shown where a program uses it.
 - **No code is copied from outside `/aux/claude`.** Emma 02 (`github.com/etxmato/emma_02`), MAME and anything else outside are read for behaviour, never copied. Code from `/aux/claude` (the DAI, QL, C65 and COMX-35 emulators) may be copied and adapted.
 - **The ROM and the tapes are committed** (decided 17th December 2026, asked for), though they come from outside : `roms/cybervision2001.bin`, and the tapes as `.cvt` in `tapes/` (section 4). Code from outside is still never copied.
+- **`documents/hardware.md`** holds what is known of the hardware, with its sources : kept up to date as each step finds more (asked for, 17th December 2026).
 - The DAI's working rules : every change through a pull request on Codeberg (`codeberg.org/paulscottrobson/cybervision`), the file header style, the commit message style, documents updated when what the user sees changes.
 
 ## 1. What it is
