@@ -16,14 +16,24 @@ Written 17th December 2026. The plan is `documents/plan.md` ; its order of work 
 | 5 | control.py : type, screen, status, ready, regs, setreg, peek, poke, reset | 17th December 2026, PR #8 |
 | - | The 4001 : 8 x 6 characters, the 5 x 5 font back | 17th December 2026, PR #9 |
 | 6 | cvtape.py, the three tapes as `.cvt`, `tapeformat.md` | 17th December 2026, PR #10 |
+| 7 | The tape deck : the three tapes load and run | 17th December 2026, PR #11 |
 
 The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybervision` is its checkout.
 
 ## Where it stopped (17th December 2026)
 
-Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5 merged (PR #8). Step 6, cvtape.py, on branch `cvtape`. Next : step 7, the tape in the emulator.
+Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5 merged (PR #8). Step 6 merged (PR #10). Step 7, the tape, on branch `tape`. Next : step 8, sound and the voice.
 
-## Step 6 (done, branch `cvtape`)
+## Step 7 (done, branch `tape`)
+
+- `cv_tape.c` : the deck. A `.cvt` in it ; EF2 and `INP 2` ; it moves only with the motor (Q) ; fast mode (the default : the next byte as soon as the last is read) and real time (5.08ms a byte, a byte not read in time lost) ; reset rewinds it. When the motor stops the tape coasts on 100ms, and the bytes it passes are lost.
+- The frame runs in slices of 64 machine cycles, the deck moving between them. The core's new `CPU_EFTEST(n)` hook logs EF tests ; `INP` and `OUT` to unknown ports were logged already.
+- `control.py tape <file.cvt> | eject | rewind | fast | real`, and `tape` alone for where the deck is ; the debugger's info line shows the tape's position.
+- Dollarwatch, Escape and Sub-Chase load and run on the PC : Escape to its game (two loads more, its menus) ; Sub-Chase to its game, skipping the briefing. Sub-Chase needed two things : the coasting (its program stops the motor inside a cue block) and its last two loads mended from their first copies (`cvtape.py mend`).
+- Seen : `OUT 4` ($FF), EF2 / `INP 2` and EF3 in the programs' own code. The board build compiles.
+- To load a tape : `tape <file>` then `reset` (a tape changed in the middle of a load is read on as data, as on the real machine).
+
+## Step 6 (done, PR #10)
 
 - `source/scripts/cvtape.py` : decode (`.wav` to `.cvt`), list (with the ROM's loader run over it), wav (back to a recording), set (the header). `documents/tapeformat.md` : the sound, the bytes, what the three recordings hold, the `.cvt`.
 - The format, found : a bit every 508us, a 0 two cycles of 3934Hz, a 1 one of 1967Hz ; a byte a start bit 1, 8 bits highest first, a stop bit 0.

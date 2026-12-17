@@ -109,7 +109,10 @@ Used by programs, not by the ROM, according to EMMA : `OUT 4` bit 0 the sound, `
 - **Speed** (4001) : 2000 baud, read and write, with motor control from the CPU. (DEC : 1967 baud, a bit one cycle of the low tone.)
 - **To the CPU** : whole bytes. EF2 says one is ready, `INP 2` reads it.
 - **Channels** : data right, voice left (EMMA, CIC). The voice is played to the television ; some tapes (Dollarwatch) are mono, data only.
-- **Motor** : Q (ROM).
+- **Motor** : Q (ROM). When it stops, the tape coasts on for a moment, and bytes passing then are lost : the emulator takes 100ms (a guess). Sub-Chase needs some : its program stops the motor one byte into a cue block, and the rest must be gone before the ROM's loader looks again (DEC, step 7).
+- **The programs load their own parts** with the ROM's loader, from $804F (with the motor started there), so later parts have the same format as the first (DEC).
+- **Cue blocks** : 9 bytes, `2A 00 00 A5 A5 A5 A5 A5 A5` (sometimes `00`, `50`, `80`, `90`, `F0` or `A5` first), between the voice's passages. The programs read them with their own code (EF2 at $0597, Escape and Sub-Chase). If the ROM's loader meets one, it takes it as a sync and a one-byte load to $A5A5 (nothing there) whose "more" byte, the next block's first, is not 0 : so it goes on to the next program, harmlessly (DEC).
+- **Seen in use by the programs** (step 7's log) : `OUT 4` ($FF, at $0583), EF2 and `INP 2` at $0597, EF3 at $0616 (their own key wait). Not EF1, EF4, or another `INP` or `OUT` so far (DEC).
 - **The format** (ROM's loader, $8062-$80C7) :
 
   ```
@@ -151,6 +154,7 @@ The ROM makes no sound. EMMA : one bit, `OUT 4` bit 0. The 4001's diagram has a 
 
 ## Changes
 
+- 17th December 2026 : the motor's coasting, the programs' own loads, cue blocks, the ports the programs use (Cassette), from DEC.
 - 17th December 2026 : the tape's bits and bytes (Cassette), from DEC.
 - 17th December 2026 : the keypad's latch (Keypads), from EMMA.
 - 17th December 2026 : the ROM disassembled (rom.asm) : programs run at $0500, not $0005 as written before ; the spare byte after the sync.

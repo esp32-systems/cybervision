@@ -34,7 +34,13 @@
 //      SETREG <reg> <value>        R0-RF, D, DF, P, X, T, Q, IE
 //      PEEK <address> <n>          OK <data> : up to 4096 bytes, as the CPU sees them
 //      POKE <address> <data>
-//      RESET                       Reset the Cybervision (as at power on : memory cleared)
+//      RESET                       Reset the Cybervision (as at power on : memory cleared ; the
+//                                  tape rewound)
+//      TAPE                        OK <next> <count> <ms> <motor> <fast> <lost> <name> : the deck
+//                                  (name in hex, empty if there is no tape)
+//      TAPE INSERT <name>          Put a .cvt in the deck (name in hex : on the storage, or a
+//                                  full path on the PC)
+//      TAPE EJECT, REWIND, FAST, REAL   Empty it ; rewind it ; fast mode (the default) or real time
 //
 //      The Cybervision's own commands (TYPE, SCREEN, REGS, SETREG, PEEK, POKE, RESET, the tape) come
 //      with the machine.
@@ -279,6 +285,28 @@ static void _Type(void) {
     _Reply("OK");
 }
 
+static void _Tape(void) {
+    char name[FS_MAXFILENAMESIZE+1];
+    if (argumentCount < 2) {
+        _Reply("OK");
+        _AddText(" %u",CVTapeNext());_AddText(" %u",CVTapeCount());_AddText(" %u",CVTapePositionMs());
+        _AddText(" %d",CVMotor());_AddText(" %d",CVTapeIsFast());_AddText(" %u",CVTapeLost());
+        strcat(reply," ");_AddHex((const uint8_t *)CVTapeName(),strlen(CVTapeName()));
+        return;
+    }
+    char *what = arguments[1];
+    for (char *q = what;*q != '\0';q++) *q = toupper(*q);
+    if (strcmp(what,"INSERT") == 0) {
+        if (!_Name(2,name)) { _Error("name",0);return; }
+        if (CVTapeInsert(name)) _Reply("OK"); else _Error("not a tape",0);
+    }
+    else if (strcmp(what,"EJECT") == 0) { CVTapeEject();_Reply("OK"); }
+    else if (strcmp(what,"REWIND") == 0) { CVTapeRewind();_Reply("OK"); }
+    else if (strcmp(what,"FAST") == 0) { CVTapeSetFast(true);_Reply("OK"); }
+    else if (strcmp(what,"REAL") == 0) { CVTapeSetFast(false);_Reply("OK"); }
+    else _Error("tape",0);
+}
+
 static void _Screen(void) {
     _Reply("OK ");
     _AddHex(CVGetRAM() + 0x0800,0x0800);
@@ -368,6 +396,7 @@ static void _Execute(void) {
     else if (strcmp(word,"KEY") == 0) _Key();
     else if (strcmp(word,"TYPE") == 0) _Type();
     else if (strcmp(word,"SCREEN") == 0) _Screen();
+    else if (strcmp(word,"TAPE") == 0) _Tape();
     else if (strcmp(word,"REGS") == 0) _Regs();
     else if (strcmp(word,"SETREG") == 0) _SetReg();
     else if (strcmp(word,"PEEK") == 0) _Peek();

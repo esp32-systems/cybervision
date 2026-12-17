@@ -324,6 +324,9 @@ def Main():
   peek <address> [n]            memory, as the CPU sees it (hex)
   poke <address> <byte> ...     write memory (hex)
   reset                         reset the Cybervision (memory cleared)
+  tape                          the deck : the next byte, the position, the motor
+  tape <file.cvt>               put a tape in the deck (on the storage, or a full path on the PC)
+  tape eject|rewind|fast|real   empty it ; rewind it ; fast mode (the default) or real time
 """)
     parser.add_argument("--port",help = "the board's port (default {0}), or tcp:host:port".format(DEFAULT_PORT))
     parser.add_argument("-r","--runtime",action = "store_true",help = "the runtime, at " + RUNTIME_PORT)
@@ -420,6 +423,24 @@ def Run(c,words,args):
         c.link.Command("POKE","{0:X}".format(int(words[0],16)),"".join("{0:02X}".format(int(w,16)) for w in words[1:]))
     elif command == "reset":
         c.link.Command("RESET")
+    elif command == "tape":
+        Need(words,0,1,"tape [file.cvt | eject | rewind | fast | real]")
+        if not words:
+            w = c.link.Command("TAPE").split()
+            name = bytes.fromhex(w[6]).decode("latin-1") if len(w) > 6 else ""
+            if not name:
+                print("No tape")
+            else:
+                print("{0} : byte {1} of {2}, {3:.1f}s, the motor {4}, {5}{6}".format(name,w[0],w[1],int(w[2]) / 1000,
+                    "on" if w[3] == "1" else "off","fast" if w[4] == "1" else "real time",
+                    ", {0} bytes lost".format(w[5]) if w[5] != "0" else ""))
+        elif words[0].lower() in ("eject","rewind","fast","real"):
+            c.link.Command("TAPE",words[0].upper())
+        else:
+            name = words[0]
+            if os.path.exists(name):                                            # A local file : the runtime opens it
+                name = os.path.abspath(name)
+            c.link.Command("TAPE","INSERT",Name(name))
     elif command == "pause":
         c.link.Command("PAUSE")
     elif command == "resume":

@@ -14,6 +14,9 @@
 #       cvtape.py list <tape.cvt>               the header, the blocks, what the ROM loads
 #       cvtape.py wav <tape.cvt> [tape.wav]     a recording a real Cybervision can load
 #       cvtape.py set <tape.cvt> key=value ...  change header lines (key= removes one)
+#       cvtape.py mend <tape.cvt> <bad> <good>  a block spoilt by dropouts : its program
+#                                               from the sync on replaced by the good copy's
+#                                               (blocks by their time, in seconds)
 #
 #       The format is in documents/tapeformat.md. In short : each bit is 508us, a 0 two
 #       cycles of 3934Hz, a 1 one cycle of 1967Hz ; the line rests at 0 ; a byte is a 1
@@ -25,7 +28,7 @@
 # *******************************************************************************************
 # *******************************************************************************************
 
-import os,struct,sys,wave
+import difflib,os,struct,sys,wave
 import numpy as np
 
 BIT_US = 1e6 / 1967                                                             # A bit : 508us
@@ -274,6 +277,31 @@ def Set(name,settings):
         else: header[k] = v
     WriteCvt(name,header,blocks)
 
+def FindBlock(blocks,seconds):
+    """The index of the block starting nearest the time (seconds)."""
+    return min(range(len(blocks)),key = lambda i:abs(blocks[i][0] / 1000 - seconds))
+
+def Mend(name,bad,good):
+    """Replace a damaged block's program (from its A5 A5 on) with a good copy's, checking
+       that all but 4 at most of the bytes left in the damaged one are in the good one, in
+       order (a dropout loses bytes, or spoils one)."""
+    header,blocks = ReadCvt(name)
+    b,g = FindBlock(blocks,bad),FindBlock(blocks,good)
+    tb,badData = blocks[b]
+    tg,goodData = blocks[g]
+    sb,sg = badData.find(b"\xA5\xA5"),goodData.find(b"\xA5\xA5")
+    if sb < 0 or sg < 0:
+        raise ValueError("no sync in one of the blocks")
+    matcher = difflib.SequenceMatcher(None,badData[sb:],goodData[sg:],autojunk = False)
+    same = sum(m.size for m in matcher.get_matching_blocks())
+    if len(badData) - sb - same > 4:                                            # More than a few bytes wrong
+        raise ValueError("the blocks at {0:.1f}s and {1:.1f}s are not the same program".format(tb / 1000,tg / 1000))
+    blocks[b] = (tb,badData[:sb] + goodData[sg:])
+    note = "the block at {0:.1f}s mended from the copy at {1:.1f}s ({2} bytes lost, {3} spoilt)".format(tb / 1000,tg / 1000,len(goodData) - sg - (len(badData) - sb),len(badData) - sb - same)
+    header["mended"] = (header["mended"] + " ; " + note) if "mended" in header else note
+    WriteCvt(name,header,blocks)
+    print(name,":",note)
+
 def Settings(words):
     out = {}
     for w in words:
@@ -284,12 +312,13 @@ def Settings(words):
     return out
 
 def Main(argv):
-    if len(argv) < 2 or argv[0] not in ("decode","list","wav","set"):
+    if len(argv) < 2 or argv[0] not in ("decode","list","wav","set","mend"):
         print(__doc__ if __doc__ else "",end = "")
         print("cvtape.py decode <tape.wav> [tape.cvt] [--channel left|right] [--set key=value ...]")
         print("cvtape.py list <tape.cvt>")
         print("cvtape.py wav <tape.cvt> [tape.wav]")
         print("cvtape.py set <tape.cvt> key=value ...")
+        print("cvtape.py mend <tape.cvt> <bad seconds> <good seconds>")
         return 1
     command,args = argv[0],argv[1:]
     if command == "decode":
@@ -314,6 +343,8 @@ def Main(argv):
         out = args[1] if len(args) > 1 else os.path.splitext(args[0])[0] + "_out.wav"
         ToWav(out,blocks)
         print(out)
+    elif command == "mend":
+        Mend(args[0],float(args[1]),float(args[2]))
     elif command == "set":
         Set(args[0],Settings(args[1:]))
     return 0
