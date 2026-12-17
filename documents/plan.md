@@ -133,10 +133,10 @@ The Cybervision's tape interface delivers **whole bytes** to the CPU : the hardw
 length                 2 bytes   low byte first : the length of the text
 text                             UTF-8 lines "key: value" : title, year, note, boot, keys, ...
 blocks                           each : a time (ms from the start, 4 bytes), a length, its bytes
-voice                            optional : the left channel, 8-bit mono, 11,025Hz, for playback
 ```
 
 - Blocks record where the gaps are (leaders, the silences between parts), so a program that loads several parts, or stops the tape, finds them where they were. The deck's position moves only while the motor runs (Q, or the bit the ROM uses : section 3.7).
+- **The voice stays in the `.wav`** (decided 17th December 2026, for now) : the `.cvt` holds the data only, and its header names the recording (`voice: Escape.wav`). In real time, the deck plays that file's left channel, from the same position as the bytes. Putting the voice into the `.cvt` itself (8-bit, or 4-bit ADPCM) can come later.
 - **Fast mode (the default)** : the next byte is offered as soon as the CPU has read the last, in the gaps too, and the voice is skipped. **Real time** : bytes at the tape's speed (11 bits at 1967 baud for a 0 is about 5.6ms a byte), the voice played on the left of the sound : the tutorial tapes (Introductory Series) need this to be followed.
 - The bytes on a tape are exactly what the ROM's loader reads (section 1, tape format), so `cvtape.py list` shows each program's addresses and checks that the tape ends where its last program does.
 - `.wav` can also be put in the deck as it is (decoded when loaded : on the PC at once, on the board in the background), so a tape need not be converted first. On the board the `.cvt` is the usual form : Escape's `.wav` is 36MB, its bytes a few K.
@@ -185,7 +185,7 @@ The ROM itself is now understood (the Information Center's commented disassembly
 ## 4. The ROM and the tapes
 
 - **The ROM** : `roms/cybervision2001.bin`, 1024 bytes, SHA-1 `ea81c028e1d88571b9d0dcc47d52ab9d0ac390b6` (Emma 02's `cybervision2001.bin` and the Information Center's `Cybervision2001_2708.bin` are the same ; the copy committed is the Information Center's, dumped clean by Josh Denty, 25th March 2023). `bin2c.py` makes it a C array, so building needs nothing else.
-- **The tapes** : `tapes/*.cvt`, made by `cvtape.py` (step 6) from Emma 02's `.wav` files (`github.com/etxmato/emma_02_installation`, `wave/`), with the voice. The `.wav` files themselves (78MB for the three) are kept locally in `tapes/wav/`, not committed, as the DAI's `wav.zip` : the `.cvt` holds everything the emulator uses.
+- **The tapes** : `tapes/*.cvt`, made by `cvtape.py` (step 6) from Emma 02's `.wav` files (`github.com/etxmato/emma_02_installation`, `wave/`), data only. The `.wav` files (78MB for the three) stay in `tapes/wav/`, not committed, as the DAI's `wav.zip` : the `.cvt` is enough to load and run a program ; the voice needs its `.wav` beside it (on the SD card, or the PC's storage).
 - The ROM's terms, and where it came from, in `documents/rom.md`, as far as they can be found out.
 
 ## 5. The order of work
@@ -199,7 +199,7 @@ Each step ends with something that can be seen and checked, and goes in as its o
 5. **The debugger** on F10, `-headless`, `-debug`, `control.py` (type, screen, ready, regs, peek, poke, reset, shot).
 6. **cvtape.py** : `.wav` to `.cvt`, the three tapes decoded, their bytes checked (the ROM's own checksum, if it has one), `documents/tapeformat.md`.
 7. **The tape** : the deck, EF2 / `INP 2`, the motor, fast mode. Dollarwatch, Escape and Sub-Chase load and run. Every `INP`, `OUT` and EF test the programs make logged, to answer section 3.7 (1).
-8. **Sound and the voice** : the beeper ; real-time mode with the voice ; `.wav` straight in the deck.
+8. **Sound and the voice** : the beeper ; real-time mode, with the voice played from the tape's `.wav` ; `.wav` straight in the deck.
 9. **The tape menu** (F12), the popup (F8), `cv.cfg`, `-load`, `-run`, `-speed`, F11.
 10. **Timing** : cycles per frame, the tape's real speed, checked against what can be found (videos of the real machine, Emma 02's behaviour).
 11. **The documents** : README, gettingstarted, limits, hardware.md, library/*.md, scripts/*.md.
@@ -232,7 +232,7 @@ Made (by the request, 17th December 2026) :
 Made (17th December 2026, asked for) :
 
 4. **The ROM and the tapes are committed** (section 4) : the ROM as it is, the tapes as `.cvt`. `documents/cybersettes.pdf` too. The `.wav` originals stay local.
-5. **The byte tape `.cvt`**, with the voice kept, **fast mode the default** (section 3.5).
+5. **The byte tape `.cvt`**, data only, **the voice kept in the `.wav`** for now, **fast mode the default** (section 3.5).
 6. **Reset** by mirroring the ROM at 0 until the first fetch from $8000 (section 3.2), until the circuit says otherwise.
 7. **60Hz** frame : NTSC (section 3.3).
 8. **The repository** : `codeberg.org/paulscottrobson/cybervision`.
