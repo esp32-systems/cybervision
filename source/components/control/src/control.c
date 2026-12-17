@@ -20,19 +20,21 @@
 //
 //      HELLO                       Start : the log is turned off. OK CVCONTROL <version>
 //      BYE                         End : the log is turned on again (also after 10s silence).
-//      STATUS                      OK <paused> <typing> <ready> (each 0 or 1 : typing and ready
-//                                  come with the machine, step 6 of the plan ; 0 until then)
-//      DIR <dir>                   OK <entries> : each <D or F>:<size>:<name>, comma separated
-//      READ <file> <offset> <n>    OK <data> : up to n bytes (n up to 4096) from offset
-//      WRITE <file> <offset> <data>   Write into an existing file (extending it at its end)
-//      CREATE <file>               A new empty file (replacing any)
-//      DELETE <file>               Delete a file, or an empty directory
-//      RENAME <old> <new>
-//      MKDIR <dir>
+//      STATUS                      OK <paused> <typing> <ready> <waiting> : ready (0 or 1) the
+//                                  ROM waiting, for a key or a tape, nothing being typed ;
+//                                  waiting 0 neither, 1 a key (its BN3), 2 a tape (its BN2)
 //      PAUSE, RESUME               Stop and start the Cybervision
 //      SHOT <file>                 The display, as a PPM file (1024 x 768) on the storage
 //      KEY <code>                  Press a key of the keyboard, by its USB code, for 60ms : the
-//                                  emulator's own (F8, F10, F12) and its menus' too
+//                                  emulator's own (F10) too
+//      TYPE <text>                 Type it on the keypads (up to 1024 keys : cv_type.c ; bit 7
+//                                  set the second pad ; STATUS says when it is done)
+//      SCREEN                      OK <data> : the video RAM, $0800-$0FFF, 2048 bytes
+//      REGS                        OK <r0> ... <rf> <d> <df> <p> <x> <t> <ie> <q> <ef> <idle>
+//      SETREG <reg> <value>        R0-RF, D, DF, P, X, T, Q, IE
+//      PEEK <address> <n>          OK <data> : up to 4096 bytes, as the CPU sees them
+//      POKE <address> <data>
+//      RESET                       Reset the Cybervision (as at power on : memory cleared)
 //
 //      The Cybervision's own commands (TYPE, SCREEN, REGS, SETREG, PEEK, POKE, RESET, the tape) come
 //      with the machine.
@@ -44,6 +46,8 @@
 #include "storage_module.h"
 #include "display_module.h"
 #include "keyboard_module.h"
+#include "cpu_module.h"
+#include "cv_module.h"
 
 #define VERSION         (1)
 #define MAX_DATA        (4096)                                                      // Bytes a command or reply carries
@@ -264,6 +268,66 @@ static void _Key(void) {
 
 // *******************************************************************************************
 //
+//                                      The machine
+//
+// *******************************************************************************************
+
+static void _Type(void) {
+    int count = _Bytes(1,data,MAX_DATA);
+    if (count < 0) { _Error("arguments",0);return; }
+    if (!CVTypeText(data,count)) { _Error("can't be typed",0);return; }
+    _Reply("OK");
+}
+
+static void _Screen(void) {
+    _Reply("OK ");
+    _AddHex(CVGetRAM() + 0x0800,0x0800);
+}
+
+static void _Regs(void) {
+    _Reply("OK");
+    for (int i = 0;i < 16;i++) _AddText(" %X",cpu1802.r[i]);
+    _AddText(" %X",cpu1802.d);_AddText(" %X",cpu1802.df ? 1 : 0);
+    _AddText(" %X",cpu1802.p);_AddText(" %X",cpu1802.x);_AddText(" %X",cpu1802.t);
+    _AddText(" %X",cpu1802.ie ? 1 : 0);_AddText(" %X",cpu1802.q ? 1 : 0);
+    _AddText(" %X",cpu1802.ef);_AddText(" %X",cpu1802.idle ? 1 : 0);
+}
+
+static void _SetReg(void) {
+    uint32_t value;
+    if (argumentCount < 3 || !_Number(2,&value)) { _Error("arguments",0);return; }
+    char *r = arguments[1];
+    for (char *q = r;*q != '\0';q++) *q = toupper(*q);
+    if (r[0] == 'R' && r[1] != '\0' && r[2] == '\0' && _Digit(r[1]) >= 0) cpu1802.r[_Digit(r[1])] = value;
+    else if (strcmp(r,"D") == 0) cpu1802.d = value;
+    else if (strcmp(r,"DF") == 0) cpu1802.df = value != 0;
+    else if (strcmp(r,"P") == 0) cpu1802.p = value & 15;
+    else if (strcmp(r,"X") == 0) cpu1802.x = value & 15;
+    else if (strcmp(r,"T") == 0) cpu1802.t = value;
+    else if (strcmp(r,"Q") == 0) cpu1802.q = value != 0;
+    else if (strcmp(r,"IE") == 0) cpu1802.ie = value != 0;
+    else { _Error("register",0);return; }
+    _Reply("OK");
+}
+
+static void _Peek(void) {
+    uint32_t address,count;
+    if (!_Number(1,&address) || !_Number(2,&count) || count > MAX_DATA) { _Error("arguments",0);return; }
+    for (uint32_t i = 0;i < count;i++) data[i] = CVRead((uint16_t)(address + i));
+    _Reply("OK ");
+    _AddHex(data,count);
+}
+
+static void _Poke(void) {
+    uint32_t address;
+    int count = _Bytes(2,data,MAX_DATA);
+    if (!_Number(1,&address) || count < 0) { _Error("arguments",0);return; }
+    for (int i = 0;i < count;i++) CVWrite((uint16_t)(address + i),data[i]);
+    _Reply("OK");
+}
+
+// *******************************************************************************************
+//
 //                                      Commands
 //
 // *******************************************************************************************
@@ -288,7 +352,10 @@ static void _Execute(void) {
         return;
     } else if (strcmp(word,"BYE") == 0) { _Reply("OK"); }
     else if (strcmp(word,"STATUS") == 0) {
-        _Reply("OK");_AddText(" %d",paused);_AddText(" %d",0);_AddText(" %d",0);
+        int waiting = CVIsWaitingForKey() ? 1 : (CVIsWaitingForTape() ? 2 : 0);
+        bool typing = CVTypeIsTyping();
+        _Reply("OK");_AddText(" %d",paused);_AddText(" %d",typing);
+        _AddText(" %d",waiting != 0 && !typing);_AddText(" %d",waiting);
     }
     else if (strcmp(word,"DIR") == 0) _Dir();
     else if (strcmp(word,"READ") == 0) _Read();
@@ -299,6 +366,13 @@ static void _Execute(void) {
     else if (strcmp(word,"RENAME") == 0) _Rename();
     else if (strcmp(word,"SHOT") == 0) _Shot();
     else if (strcmp(word,"KEY") == 0) _Key();
+    else if (strcmp(word,"TYPE") == 0) _Type();
+    else if (strcmp(word,"SCREEN") == 0) _Screen();
+    else if (strcmp(word,"REGS") == 0) _Regs();
+    else if (strcmp(word,"SETREG") == 0) _SetReg();
+    else if (strcmp(word,"PEEK") == 0) _Peek();
+    else if (strcmp(word,"POKE") == 0) _Poke();
+    else if (strcmp(word,"RESET") == 0) { CVReset();_Reply("OK"); }
     else if (strcmp(word,"PAUSE") == 0) { paused = true;_Reply("OK"); }
     else if (strcmp(word,"RESUME") == 0) { paused = false;_Reply("OK"); }
     else _Error("unknown command",0);

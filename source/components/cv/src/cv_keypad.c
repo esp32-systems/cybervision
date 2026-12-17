@@ -101,6 +101,28 @@ void CVKeypadPress(uint8_t code) {
 }
 
 /**
+ * @brief      A key is latched and not yet read (EF3).
+ */
+bool CVKeypadIsWaiting(void) {
+    return ready;
+}
+
+/**
+ * @brief      The first pad's code for a character : A-Z (either case), 0-9, return or
+ *             newline ENT, space ON, backspace OFF, escape CLR. -1 if none.
+ */
+int CVKeypadCode(char c) {
+    if (c >= 'a' && c <= 'z') c -= 32;
+    if (c >= 'A' && c <= 'Z') return letterCodes[c - 'A'];
+    if (c >= '0' && c <= '9') return digitCodes[c - '0'];
+    if (c == '\r' || c == '\n') return CODE_ENT;
+    if (c == ' ') return CODE_ON;
+    if (c == '\b') return CODE_OFF;
+    if (c == 0x1B) return CODE_CLR;
+    return -1;
+}
+
+/**
  * @brief      The second pad is chosen (Caps Lock).
  */
 bool CVKeypadSecondPad(void) {
