@@ -27,6 +27,7 @@ static uint8_t inputsSeen,outputsSeen;                                          
 void CVIOReset(void) {
     CPUSetEF(CPU_EF1 | CPU_EF2 | CPU_EF3 | CPU_EF4,false);
     CVKeypadReset();
+    CVTypeReset();
 }
 
 /**
@@ -65,5 +66,6 @@ void CVOutput(int port,uint8_t data) {
  * @brief      Each frame, before it runs : the keypads (EF3), the tape (EF2, step 7).
  */
 void CVIOUpdateFlags(void) {
+    CVTypeUpdate();
     CVKeypadUpdate();
 }

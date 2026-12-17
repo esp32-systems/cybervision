@@ -13,17 +13,24 @@ Written 17th December 2026. The plan is `documents/plan.md` ; its order of work 
 | 3 | The machine : `cvvideo`, `cv` (memory, reset, frame, I/O) ; the 4001 specification amended | 17th December 2026, PR #5 |
 | - | The 4001 : a cartridge, 32 x 16 text, the character ROM (`font4001.bin`, `font4001.png`) | 17th December 2026, PR #6 |
 | 4 | The keypads | 17th December 2026, PR #7 |
+| 5 | control.py : type, screen, status, ready, regs, setreg, peek, poke, reset | 17th December 2026, PR #8 |
 
 The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybervision` is its checkout.
 
 ## Where it stopped (17th December 2026)
 
-Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4, the keypads, on branch `keypads`. Next : step 5, the debugger and control.py.
+Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5, control.py, on branch `control`. Next : step 6, cvtape.py.
 
-## Step 4 (done, branch `keypads`)
+## Step 5 (done, branch `control`)
+
+- `control.c` : STATUS (paused, typing, ready, and what the ROM waits for : a key at its BN3, a tape at its BN2), TYPE, SCREEN (the video RAM), REGS, SETREG, PEEK, POKE, RESET. `cv_type.c` : typing on the keypads, each key held 3 frames and the next only once the last is read.
+- `control.py` : type (with \\n ENT, \\b OFF, \\e CLR, {2} the second pad), screen (the cells as Unicode's 2 x 3 sextant blocks, -c in colour), status, ready [-w], regs, setreg, peek, poke, reset. The debugger on F10 and `-debug` came with step 2.
+- Checked on the PC : with the CPU sent to the ROM's BadTape ($806D, by setreg), the screen showed "CHECK THE TAPE.", STATUS said it waited for a key, `type a` took it back to the title waiting for a tape : the ROM's own key path, so step 4's too.
+
+## Step 4 (done, PR #7)
 
 - `cv_keypad.c` : the PC's keys and gamepads to the two pads. A key going down latches its code and sets EF3 ; `INP 1` reads it and clears EF3 (Emma 02's behaviour). A-Z, 0-9 themselves, Return ENT, Space ON, Backspace OFF, Esc CLR, the arrows E J A F, Caps Lock the second pad ; gamepad 0 the first pad, 1 the second (the D-pad the arrows, any button ENT). `CVKeypadPress` for control.py, `CVKeypadSetArrows` for per-game arrows.
-- Checked on the PC : a key sets EF3 (the debugger shows it). The ROM itself only reads keys after a bad tape ("CHECK THE TAPE"), so its key path is seen with step 7.
+- Checked on the PC : a key sets EF3 (the debugger shows it) ; the ROM's own key path with step 5.
 
 ## Step 3 (done, PR #5)
 

@@ -51,3 +51,13 @@ void CVKeypadUpdate(void);                                                      
 void CVKeypadPress(uint8_t code);                                                   // Press a code for a frame (control.py)
 void CVKeypadSetArrows(const uint8_t codes[4]);                                     // The arrows' codes : up down left right
 bool CVKeypadSecondPad(void);                                                       // Caps Lock on
+bool CVKeypadIsWaiting(void);                                                       // A key latched, not yet read (EF3)
+int CVKeypadCode(char c);                                                           // A character's key code, -1 none
+
+//
+//      Typing (cv_type.c)
+//
+bool CVTypeText(const uint8_t *text,int count);                                     // false : a character has no key
+bool CVTypeIsTyping(void);
+void CVTypeUpdate(void);                                                            // Each frame
+void CVTypeReset(void);

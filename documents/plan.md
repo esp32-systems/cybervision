@@ -201,7 +201,7 @@ Each step ends with something that can be seen and checked, and goes in as its o
 2. ***The CPU*** : the COMX's 1802 moved in as `cpu1802`, its debugger on the DAI's platform layer ; the opcode tests ; the speed on the board.
 3. ***The machine*** : the memory map, reset, the display, the frame. The ROM runs : "CYBERVISION" on the screen, the motor on, waiting for a tape. The ROM explained : `documents/rom.asm` (done with step 2).
 4. ***The keypads*** : the PC keys, Caps Lock, gamepads. What the ROM does with keys, without a tape, is seen working.
-5. **The debugger** on F10, `-headless`, `-debug`, `control.py` (type, screen, ready, regs, peek, poke, reset, shot).
+5. ***The debugger*** on F10, `-headless`, `-debug`, `control.py` (type, screen, ready, regs, peek, poke, reset, shot).
 6. **cvtape.py** : `.wav` to `.cvt`, the three tapes decoded, their bytes checked (the ROM's own checksum, if it has one), `documents/tapeformat.md`.
 7. **The tape** : the deck, EF2 / `INP 2`, the motor, fast mode. Dollarwatch, Escape and Sub-Chase load and run. Every `INP`, `OUT` and EF test the programs make logged, to answer section 3.7 (1).
 8. **Sound and the voice** : the beeper ; real-time mode, with the voice played from the tape's `.wav` ; `.wav` straight in the deck.
