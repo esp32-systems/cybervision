@@ -11,8 +11,9 @@
 //
 //      Runs the Cybervision in real time, a frame every 60th of a second (cv_machine.c).
 //      F10 is the debugger. At the start the 1802 is timed flat out, and that is logged :
-//      how much faster than the Cybervision it could go. For now (step 3 of the plan) there
-//      are no keypads or tape : the ROM shows CYBERVISION, starts the motor, and waits.
+//      how much faster than the Cybervision it could go. The keypads are the PC's keys
+//      (cv_keypad.c) ; a tape goes in the deck through control.py (`tape <file.cvt>`, then
+//      `reset`) until the tape menu (step 9).
 //
 
 #include "cvpc.h"

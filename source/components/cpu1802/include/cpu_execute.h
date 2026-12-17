@@ -28,6 +28,7 @@
 //          CPU_SETQ(q)             Q has changed (SEQ, REQ) : q is the new value.
 //          CPU_ACKNOWLEDGE()       An interrupt has been taken. Defaults to clearing the
 //                                  INT line (cpu1802.interrupt).
+//          CPU_EFTEST(n)           A B1-B4 or BN1-BN4 has tested EF n (1-4) : for logging.
 //          CPU_TRAP(pc)            Checked before each instruction : if it is true (it has
 //                                  done something instead, such as changed the PC), the
 //                                  instruction is not run, and it is checked again. For
@@ -75,6 +76,9 @@
 #endif
 #ifndef CPU_ACKNOWLEDGE
 #define CPU_ACKNOWLEDGE()   { cpu1802.interrupt = false; }
+#endif
+#ifndef CPU_EFTEST
+#define CPU_EFTEST(n)       {}
 #endif
 #ifndef CPU_TRAP
 #define CPU_TRAP(pc)        (false)
@@ -161,7 +165,8 @@ int KEEPINRAM(CPUExecute)(int cycles) {
                     case 1:  test = s->q;break;                                     // BQ / BNQ
                     case 2:  test = (s->d == 0);break;                              // BZ / BNZ
                     case 3:  test = s->df;break;                                    // BDF / BNF
-                    default: test = (s->ef & (1 << ((n & 7) - 4))) != 0;break;      // B1-B4 / BN1-BN4
+                    default: test = (s->ef & (1 << ((n & 7) - 4))) != 0;            // B1-B4 / BN1-BN4
+                             CPU_EFTEST((n & 7) - 3);break;                         // EF1-EF4 tested
                 }
                 if (n & 8) test = !test;
                 uint16_t pc = s->r[s->p];

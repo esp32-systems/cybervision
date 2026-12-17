@@ -41,9 +41,9 @@ There is no checksum. When the last program is in, the ROM stops the motor and r
 | Sub-Chase | 232s | 9,920 | 47 | $0000-$07FF at 6.7s | another $0000-$07FF at 33s, $0500-$07FF at 45s, $0000-$04FF at 51s, $0000-$01FF at 112s, and short blocks ; at 216s and 228s the loads of 33s and 45s again |
 
 - Every program, the first or not, starts as the ROM expects (`BD 00 00 00 A5 A5 A5`, start, end, more) : the programs load the later ones with the same format, presumably with their own copy of the loader (Emma 02 marks tape routines at $0089 and $0668 in RAM).
-- The **short blocks** are 9 bytes, `2A 00 00 A5 A5 A5 A5 A5 A5` (sometimes `00` or `50` for the `2A`), between the voice's passages : cues a program waits for, presumably. Their meaning is for step 7.
+- The **short blocks** are 9 bytes, `2A 00 00 A5 A5 A5 A5 A5 A5` (sometimes `00`, `50`, `80`, `90`, `F0` or `A5` for the `2A`), between the voice's passages : cues the programs wait for with their own code. They are made so that the ROM's loader, if it meets one, passes over it : it reads `A5 A5` as a sync, then a load of one byte to $A5A5 (where there is nothing) with the next block's first byte as its "more", not 0, so it goes on to the next program.
 - **Escape** decodes with no errors.
-- **Sub-Chase** is a whole side of the Introductory Cybersette, not one program. Its last two loads (216s, 228s) are second copies of those at 33s and 45s, with dropouts : the tape's level falls to a fifth, and 3 bytes are lost from each. The first copies are whole.
+- **Sub-Chase** is a whole side of the Introductory Cybersette, not one program. Its last two loads (216s, 228s) are second copies of those at 33s and 45s, with dropouts : the tape's level falls to a fifth, and 3 bytes are lost from each (and 2 spoilt in the second). The first copies are whole, and the `.cvt` has the damaged ones mended from them (`cvtape.py mend`, noted in its header) : choosing no briefing loads everything through to the last copy, which must be whole for the game to start.
 - The recordings may have been trimmed at their start : Escape's first program is 1.5s in.
 
 ## The byte tape (`.cvt`)
@@ -60,7 +60,7 @@ blocks                          each : a time (4 bytes, low first : ms from the 
 
 A block is a run of bytes less than 20ms apart ; a gap starts a new one. The emulator offers a block's bytes from its time (real time) or as soon as the CPU reads the last (fast).
 
-**The header** : `title`, `source` (the recording), `length`, `voice` (the recording whose left channel is the voice, played in real time), `number` (the catalogue's), `series`, `note` ; `keys` and `boot` (per-game key mappings, and what to press to start) come with steps 7-9.
+**The header** : `title`, `source` (the recording), `length`, `voice` (the recording whose left channel is the voice, played in real time), `number` (the catalogue's), `series`, `note`, `mended` ; `keys` and `boot` (per-game key mappings, and what to press to start) come with steps 7-9.
 
 ## cvtape.py
 
@@ -69,6 +69,9 @@ cvtape.py decode <tape.wav> [tape.cvt] [--channel left|right] [--set key=value .
 cvtape.py list <tape.cvt>               the header, the blocks, what the ROM loads
 cvtape.py wav <tape.cvt> [tape.wav]     a stereo recording : the data right, silence left
 cvtape.py set <tape.cvt> key=value ...  change the header (key= removes a line)
+cvtape.py mend <tape.cvt> <bad> <good>  a block spoilt by dropouts : its program from the sync on
+                                        replaced by a good copy's, if no more than 4 bytes differ
+                                        (blocks by their time in seconds ; noted as `mended`)
 ```
 
 - **Decoding** : a Schmitt trigger on the data channel, its threshold 30% of the signal's peak over the nearest 2.5ms (so dropouts are read) but never under 6% of the recording's level (so the noise between the data isn't) ; the half cycles sorted into short (under 190µs) and long (190-400µs) ; four shorts a 0, two longs a 1 ; then the bytes framed as above.

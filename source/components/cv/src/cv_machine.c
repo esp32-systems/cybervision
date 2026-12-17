@@ -17,11 +17,13 @@
 //      the PC to $8003. So the ROM is seen at $0000 too, from reset until the first fetch
 //      from $8000 or above (plan, section 3.2). How the real machine does it isn't known.
 //
-//      A frame is a 60th of a second : 5,244 machine cycles at 2.51748MHz. The CPU can't
-//      tell where the beam is, so the screen is drawn at the frame's end.
+//      A frame is a 60th of a second : 5,244 machine cycles at 2.51748MHz, run in slices of
+//      64 so the tape's bytes come when they should. The CPU can't tell where the beam is,
+//      so the screen is drawn at the frame's end.
 //
 
 #include <string.h>
+#include <stdio.h>
 #include "common_module.h"
 #include "cpu_module.h"
 #include "cv_module.h"
@@ -34,6 +36,8 @@ static uint8_t rom[CV_ROM_SIZE];
 static uint8_t ram[CV_RAM_SIZE];
 static bool romAtZero;                                                              // From reset, until a fetch from $8000 up.
 static bool motor;                                                                  // Q : the tape's motor
+
+#define SLICE_CYCLES    (64)                                                        // The tape is looked at this often
 
 // *******************************************************************************************
 //
@@ -72,6 +76,7 @@ static inline void _Write(uint16_t a,uint8_t d) {
  * @brief      Q has changed : it is the tape's motor (the ROM's SEQ and REQ).
  */
 static void _SetQ(bool q) {
+    if (q != motor) CVTapeMotor(q);
     motor = q;
 }
 
@@ -82,6 +87,7 @@ static void _SetQ(bool q) {
 #define CPU_INPUT(p)            CVInput(p)
 #define CPU_OUTPUT(p,d,a)       CVOutput(p,d)
 #define CPU_SETQ(q)             _SetQ(q)
+#define CPU_EFTEST(n)           CVIOTestEF(n)
 
 #include "cpu_execute.h"
 
@@ -128,7 +134,16 @@ void CVReset(void) {
  */
 void CVRunFrame(void) {
     CVIOUpdateFlags();
-    CPUExecute(CV_FRAME_CYCLES);
+    int done = 0;
+    while (done < CV_FRAME_CYCLES) {                                                // In slices, for the tape's bytes
+        int n = CPUExecute(CV_FRAME_CYCLES - done < SLICE_CYCLES ? CV_FRAME_CYCLES - done : SLICE_CYCLES);
+        CVTapeRun(n);
+        done += n;
+        #ifdef CPU_DEBUGGER
+        if (DBGIsShowing()) break;
+        #endif
+        if (n <= 0) break;
+    }
     #ifdef CPU_DEBUGGER
     if (DBGIsShowing()) { CVVideoRedraw();return; }                                 // The debugger has the screen.
     #endif
@@ -175,5 +190,9 @@ bool CVIsWaitingForKey(void) {
  * @brief      A line for the debugger, under the registers.
  */
 const char *CVInfo(void) {
-    return romAtZero ? "ROM at 0" : (motor ? "Motor on" : "");
+    static char info[48];
+    if (romAtZero) return "ROM at 0";
+    if (CVTapeCount() == 0) return motor ? "Motor on" : "";
+    snprintf(info,sizeof(info),"%s tape %u/%u",motor ? "Motor on," : "Tape",(unsigned)CVTapeNext(),(unsigned)CVTapeCount());
+    return info;
 }

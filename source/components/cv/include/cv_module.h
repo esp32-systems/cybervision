@@ -41,6 +41,25 @@ void CVIOReset(void);
 uint8_t CVInput(int port);                                                          // INP 1-7
 void CVOutput(int port,uint8_t data);                                               // OUT 1-7
 void CVIOUpdateFlags(void);                                                         // The EF lines from the parts
+void CVIOTestEF(int n);                                                             // A program tests EF n (logged)
+
+//
+//      The tape deck (cv_tape.c)
+//
+bool CVTapeInsert(const char *name);                                                // A .cvt : false if it can't be
+void CVTapeEject(void);
+void CVTapeRewind(void);
+void CVTapeSetFast(bool on);                                                        // Fast (the default) or real time
+bool CVTapeIsFast(void);
+void CVTapeMotor(bool on);                                                          // Q has changed
+void CVTapeRun(int cycles);                                                         // The deck moves on, if the motor runs
+uint8_t CVTapeRead(void);                                                           // INP 2 : EF2 cleared
+const char *CVTapeName(void);                                                       // "" if empty
+uint32_t CVTapeCount(void);                                                         // Its bytes
+uint32_t CVTapeNext(void);                                                          // The next byte to come
+uint32_t CVTapePositionMs(void);
+uint32_t CVTapeLost(void);                                                          // Bytes not read in time (real time)
+bool CVTapeKey(const char *key,char *value,int size);                               // A header line
 
 //
 //      The keypads (cv_keypad.c)
