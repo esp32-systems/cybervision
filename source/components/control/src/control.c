@@ -45,9 +45,6 @@
 //      SOUND                       OK <recording> : 1 until it is written
 //      TAPE EJECT, REWIND, FAST, REAL   Empty it ; rewind it ; fast mode (the default) or real time
 //
-//      The Cybervision's own commands (TYPE, SCREEN, REGS, SETREG, PEEK, POKE, RESET, the tape) come
-//      with the machine.
-//
 
 #include <string.h>
 #include <ctype.h>

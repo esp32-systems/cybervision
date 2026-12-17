@@ -20,14 +20,18 @@
 //          A-Z, 0-9            themselves
 //          Return              ENT                 Space       ON
 //          Backspace           OFF                 Esc         CLR
-//          the arrows          E J A F (up down left right : Emma 02's ; per game later)
+//          the arrows          E J F A (up down left right : Sub-Chase's)
 //          Caps Lock           the second pad (a lock : pressed once, then again)
+//
+//      A tape's header can change them, for its game (CVKeypadSetKeys) : "keys: 4=A UP=E".
 //
 //      Gamepads : player 0's on the first pad, player 1's on the second : the D-pad as the
 //      arrows, any button ENT.
 //
 
 #include <string.h>
+#include <strings.h>
+#include <ctype.h>
 #include "common_module.h"
 #include "cpu_module.h"
 #include "cv_module.h"
@@ -50,7 +54,9 @@ static const uint8_t letterCodes[26] = {                                        
 static const uint8_t digitCodes[10] = {                                             // 0-9
     0x17,0x0E,0x16,0x26,0x0D,0x15,0x25,0x0C,0x14,0x24 };
 
-static uint8_t arrowCodes[4] = { 0x00,0x01,0x08,0x09 };                             // Up down left right : E J A F
+static uint8_t keyMap[256];                                                         // Each PC key's code, by its USB code
+static bool keyMapReady;
+static bool tested,wanted;                                                          // EF3 tested : this frame, the last
 
 static uint8_t latch;                                                               // The code INP 1 reads
 static bool ready;                                                                  // EF3
@@ -73,6 +79,7 @@ static void _Latch(uint8_t code) {
  */
 void CVKeypadReset(void) {
     latch = 0;ready = false;
+    tested = wanted = false;typed = NO_KEY;
     memset(down,0,sizeof(down));
     CPUSetEF(CPU_EF3,false);
 }
@@ -87,10 +94,78 @@ uint8_t CVKeypadRead(void) {
 }
 
 /**
- * @brief      The codes for the arrows (up, down, left, right), for a game that wants others.
+ * @brief      A PC key's USB code from its name : A-Z, 0-9, - = . , / UP DOWN LEFT RIGHT SPACE.
  */
-void CVKeypadSetArrows(const uint8_t codes[4]) {
-    memcpy(arrowCodes,codes,4);
+static int _PCKey(const char *name,int n) {
+    static const struct { const char *name;uint8_t key; } names[] = {
+        { "UP",KEY_UP },{ "DOWN",KEY_DOWN },{ "LEFT",KEY_LEFT },{ "RIGHT",KEY_RIGHT },{ "SPACE",KEY_SPACE },
+        { "-",KEY_MINUS },{ ",",KEY_COMMA },{ ".",KEY_DOT },{ "/",KEY_SLASH } };
+    if (n == 1) {
+        int c = toupper((unsigned char)name[0]);
+        if (c >= 'A' && c <= 'Z') return KEY_A + c - 'A';
+        if (c >= '1' && c <= '9') return KEY_1 + c - '1';
+        if (c == '0') return KEY_0;
+    }
+    for (int i = 0;i < (int)(sizeof(names) / sizeof(names[0]));i++) {
+        if ((int)strlen(names[i].name) == n && strncasecmp(name,names[i].name,n) == 0) return names[i].key;
+    }
+    return -1;
+}
+
+/**
+ * @brief      A keypad key's code from its name : A-Z, 0-9, ON, OFF, ENT, CLR.
+ */
+static int _PadKey(const char *name,int n) {
+    if (n == 1) return isalnum((unsigned char)name[0]) ? CVKeypadCode(name[0]) : -1;
+    if (n == 2 && strncasecmp(name,"ON",2) == 0) return CODE_ON;
+    if (n == 3 && strncasecmp(name,"OFF",3) == 0) return CODE_OFF;
+    if (n == 3 && strncasecmp(name,"ENT",3) == 0) return CODE_ENT;
+    if (n == 3 && strncasecmp(name,"CLR",3) == 0) return CODE_CLR;
+    return -1;
+}
+
+/**
+ * @brief      The PC's keys : the usual ones, then a game's own over them.
+ *
+ * @param[in]  keys  Pairs, a PC key = a keypad key, with spaces between : "4=A UP=E -=ON"
+ *
+ * @return     false if a pair makes no sense : it is left out.
+ */
+bool CVKeypadSetKeys(const char *keys) {
+    memset(keyMap,NO_KEY,sizeof(keyMap));
+    for (int i = 0;i < 26;i++) keyMap[KEY_A + i] = letterCodes[i];
+    for (int i = 0;i < 10;i++) keyMap[i == 0 ? KEY_0 : KEY_1 + i - 1] = digitCodes[i];
+    keyMap[KEY_ENTER] = CODE_ENT;keyMap[KEY_SPACE] = CODE_ON;
+    keyMap[KEY_BACKSPACE] = CODE_OFF;keyMap[KEY_ESC] = CODE_CLR;
+    keyMap[KEY_UP] = CVKeypadCode('E');keyMap[KEY_DOWN] = CVKeypadCode('J');
+    keyMap[KEY_LEFT] = CVKeypadCode('F');keyMap[KEY_RIGHT] = CVKeypadCode('A');
+    keyMapReady = true;
+    bool ok = true;
+    while (*keys != '\0') {
+        int n = strcspn(keys," ");
+        const char *equals = memchr(keys,'=',n);
+        if (equals != NULL) {
+            int from = _PCKey(keys,equals - keys),to = _PadKey(equals + 1,keys + n - equals - 1);
+            if (from >= 0 && to >= 0) keyMap[from] = to; else ok = false;
+        } else if (n > 0) ok = false;
+        keys += n;
+        while (*keys == ' ') keys++;
+    }
+    return ok;
+}
+
+/**
+ * @brief      The CPU has tested EF3 : a program wants a key.
+ */
+void CVKeypadTested(void) {
+    tested = true;
+}
+
+/**
+ * @brief      EF3 was tested in the last frame.
+ */
+bool CVKeypadIsWanted(void) {
+    return wanted;
 }
 
 /**
@@ -135,10 +210,10 @@ bool CVKeypadSecondPad(void) {
 static void _Gamepad(bool held[256],int player,uint8_t pad) {
     HIDGAMEPAD *g = HIDReadGamepad(player);
     if (g == NULL || !g->connected) return;
-    if (g->dy < 0) held[arrowCodes[0] | pad] = true;
-    if (g->dy > 0) held[arrowCodes[1] | pad] = true;
-    if (g->dx < 0) held[arrowCodes[2] | pad] = true;
-    if (g->dx > 0) held[arrowCodes[3] | pad] = true;
+    if (g->dy < 0) held[keyMap[KEY_UP] | pad] = true;
+    if (g->dy > 0) held[keyMap[KEY_DOWN] | pad] = true;
+    if (g->dx < 0) held[keyMap[KEY_LEFT] | pad] = true;
+    if (g->dx > 0) held[keyMap[KEY_RIGHT] | pad] = true;
     if (g->a || g->b || g->x || g->y) held[CODE_ENT | pad] = true;
 }
 
@@ -148,20 +223,13 @@ static void _Gamepad(bool held[256],int player,uint8_t pad) {
 void CVKeypadUpdate(void) {
     bool held[256];
     memset(held,0,sizeof(held));
+    if (!keyMapReady) CVKeypadSetKeys("");
+    wanted = tested;tested = false;
     bool caps = KBDIsUSBKeyDown(KEY_CAPSLOCK);                                      // Caps Lock : the second pad
     if (caps && !capsWasDown) secondPad = !secondPad;
     capsWasDown = caps;
     uint8_t pad = secondPad ? PAD_2 : 0;
-    for (int i = 0;i < 26;i++) if (KBDIsUSBKeyDown(KEY_A + i)) held[letterCodes[i] | pad] = true;
-    for (int i = 0;i < 10;i++) if (KBDIsUSBKeyDown(i == 0 ? KEY_0 : KEY_1 + i - 1)) held[digitCodes[i] | pad] = true;
-    if (KBDIsUSBKeyDown(KEY_ENTER)) held[CODE_ENT | pad] = true;
-    if (KBDIsUSBKeyDown(KEY_SPACE)) held[CODE_ON | pad] = true;
-    if (KBDIsUSBKeyDown(KEY_BACKSPACE)) held[CODE_OFF | pad] = true;
-    if (KBDIsUSBKeyDown(KEY_ESC)) held[CODE_CLR | pad] = true;
-    if (KBDIsUSBKeyDown(KEY_UP)) held[arrowCodes[0] | pad] = true;
-    if (KBDIsUSBKeyDown(KEY_DOWN)) held[arrowCodes[1] | pad] = true;
-    if (KBDIsUSBKeyDown(KEY_LEFT)) held[arrowCodes[2] | pad] = true;
-    if (KBDIsUSBKeyDown(KEY_RIGHT)) held[arrowCodes[3] | pad] = true;
+    for (int i = 0;i < 256;i++) if (keyMap[i] != NO_KEY && KBDIsUSBKeyDown(i)) held[keyMap[i] | pad] = true;
     _Gamepad(held,0,0);
     _Gamepad(held,1,PAD_2);
     if (typed != NO_KEY) { held[typed] = true;typed = NO_KEY; }

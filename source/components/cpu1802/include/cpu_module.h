@@ -69,6 +69,8 @@ int CPUDisassemble(uint16_t address,uint8_t (*read8)(uint16_t),char *buffer);   
 void CPUSetInlineBytes(int reg,int count);                                          // Bytes after SEP Rn (SCRT : R4, 2)
 int CPUGetInlineBytes(int reg);
 
+extern uint8_t debuggerFont[];                                                      // 5 x 7, $20-$7F : the debugger's, and the tape menu's
+
 //
 //      These two are in cpu_execute.h, which one C file of the application includes after
 //      defining the memory and I/O macros. See documents/library/cpu1802.md

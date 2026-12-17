@@ -69,6 +69,7 @@ APIX int COMUartRead(void);                                                     
 #ifdef RUNTIME
 bool SYSYield(void);
 void SYSExit(int code);                                                             // Close the runtime, with an exit code
+void SYSSetEscapeCloses(bool on);                                                   // ESC closes the window (it does, at first)
 #define KEEPINRAM(x) x
 #else
 #include "esp_attr.h"

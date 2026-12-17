@@ -73,6 +73,7 @@ void CVOutput(int port,uint8_t data) {
  */
 void CVIOTestEF(int n) {
     uint16_t pc = CPU_PC - 2;
+    if (n == 3) CVKeypadTested();
     if (pc >= 0x8000 && (n == 2 || n == 3)) return;                               // The ROM's own
     if ((flagsSeen & (1 << n)) == 0) {
         flagsSeen |= (1 << n);

@@ -22,6 +22,14 @@ static int startTime = 0,endTime = 0,frameCount = 0;
 
 bool soundMuted = false;                                                            // SYSOpen() muted the sound : it stays off.
 static bool headless = false;                                                       // -headless : no window, no sound.
+static bool escapeCloses = true;                                                    // ESC closes the window
+
+/**
+ * @brief      ESC closes the window, or is only a key (while a menu that uses it is open).
+ */
+void SYSSetEscapeCloses(bool on) {
+    escapeCloses = on;
+}
 
 /**
  * @brief      Open the main window and start everything off
@@ -79,7 +87,7 @@ int SYSPollUpdate(void) {
     while (SDL_PollEvent(&event)) {                                                 // While events in event queue.
         if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE) {      // Exit if ESC/Ctrl+ESC pressed tbc,
             int ctrl = ((SDL_GetModState() & SDL_KMOD_LCTRL) != 0);                 // If control pressed
-            if (ctrl == 0) isRunning = 0;                                           // Exit
+            if (ctrl == 0 && escapeCloses) isRunning = 0;                                           // Exit
         }
         if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {   // Handle other keys, which may go up or down.
             KBDProcessEvent(event.key.scancode,SDL_GetModState(),event.type == SDL_EVENT_KEY_DOWN);

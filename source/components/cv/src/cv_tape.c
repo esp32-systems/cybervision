@@ -70,6 +70,7 @@ static char tapeName[FS_MAXFILENAMESIZE+1];
 void CVTapeEject(void) {
     free(bytes);free(arrives);
     CVTapeWavStop();
+    CVKeypadSetKeys("");                                                            // The tape's own keys go with it.
     bytes = NULL;arrives = NULL;
     count = capacity = next = position = lost = 0;
     header[0] = tapeName[0] = '\0';
@@ -157,6 +158,8 @@ bool CVTapeInsert(const char *name) {
     free(data);
     strncpy(tapeName,name,FS_MAXFILENAMESIZE);
     CVSoundSetVoice(name);
+    char keys[256];                                                                 // Its own keys, if it has any
+    if (CVTapeKey("keys",keys,sizeof(keys)) && !CVKeypadSetKeys(keys)) LOG("Tape %s : its keys line is wrong",name);
     LOG("Tape %s : %u bytes, %u.%us",name,(unsigned)count,
         (unsigned)(count ? arrives[count-1] / CYCLES_PER_MS / 1000 : 0),(unsigned)(count ? arrives[count-1] / CYCLES_PER_MS / 100 % 10 : 0));
     return true;
@@ -167,6 +170,32 @@ bool CVTapeInsert(const char *name) {
  */
 void CVTapeRewind(void) {
     next = position = lost = 0;
+    CPUSetEF(CPU_EF2,false);
+}
+
+/**
+ * @brief      Is the byte the first of a block : 20ms or more after the one before ?
+ */
+static bool _StartsBlock(uint32_t n) {
+    return n == 0 || arrives[n] - arrives[n-1] > BYTE_CYCLES + 20 * CYCLES_PER_MS;
+}
+
+/**
+ * @brief      Wind the tape (the tape menu) : forward to the start of the next block, or back
+ *             to the start of this one, or of the one before if it is there already.
+ *
+ * @param[in]  step  1 forward, -1 back
+ */
+void CVTapeWind(int step) {
+    if (count == 0) return;
+    if (step > 0) {
+        if (next < count) next++;
+        while (next < count && !_StartsBlock(next)) next++;
+    } else if (next > 0) {
+        next--;
+        while (!_StartsBlock(next)) next--;
+    }
+    position = (next < count) ? arrives[next] - BYTE_CYCLES : arrives[count-1];
     CPUSetEF(CPU_EF2,false);
 }
 
@@ -244,6 +273,17 @@ uint32_t CVTapePositionCycles(void) {
 }
 uint32_t CVTapePositionMs(void) {
     return position / CYCLES_PER_MS;
+}
+uint32_t CVTapeLengthMs(void) {
+    return count ? arrives[count-1] / CYCLES_PER_MS : 0;
+}
+
+/**
+ * @brief      A fast tape is loading : the motor on, and bytes still to come. The machine is
+ *             then run flat out.
+ */
+bool CVTapeIsLoading(void) {
+    return fast && CVMotor() && next < count;
 }
 uint32_t CVTapeLost(void) {
     return lost;

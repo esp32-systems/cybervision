@@ -19,13 +19,22 @@ Written 17th December 2026. The plan is `documents/plan.md` ; its order of work 
 | 7 | The tape deck : the three tapes load and run | 17th December 2026, PR #11 |
 | 8 | Sound : the speaker, the voice, .wav in the deck | 17th December 2026, PR #12 |
 | - | The 4001 : the keyboard found to match GRI's Model 756 (its PDFs added, then taken out again) | 17th December 2026, PRs #13, #14 |
+| 9 | The tape menu (F12), the popup (F8), `cv.cfg`, `-load`, `-run`, `-speed`, F11 | 17th December 2026, branch `tapemenu` |
 | - | The 4001 : Paul's rewrite of the specification ; one 2K display memory for graphics and text, an encoded keyboard | 17th December 2026, branch `spec4001` |
 
 The repository is `codeberg.org/paulscottrobson/cybervision` ; `/aux/claude/cybervision` is its checkout.
 
 ## Where it stopped (17th December 2026)
 
-Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5 merged (PR #8). Step 7 merged (PR #11). Step 8 merged (PR #12). The 4001's specification, rewritten, is on branch `spec4001`, not merged. Next : step 9, the tape menu, the popup and cv.cfg (branch `menus` made, nothing in it yet).
+Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged (PR #5). Step 4 merged (PR #7). Step 5 merged (PR #8). Step 7 merged (PR #11). Step 8 merged (PR #12). The 4001's specification, rewritten, is on branch `spec4001`, not merged. Step 9 is on branch `tapemenu`. Next : step 10, the timing.
+
+## Step 9 (done, branch `tapemenu`)
+
+- `cv_tapemenu.c`, from the DAI's : F12 the menu (the tape, winding it, fast or real time, the speed, reset, reset and run), F8 the list of tapes alone. `cv_config.c` : its choices kept in `cv.cfg`. While one is open ESC only closes it, not the PC's window.
+- `-speed 1|2|8|unlimited`, `-deck fast|real`, `-load`, `-run`. F11 held is warp ; flat out while a fast tape loads, and until the boot keys are typed.
+- `boot` and `keys` in a tape's header (`tapeformat.md`). A boot key waits until the program tests EF3.
+- The arrows' left and right were the wrong way round : in Sub-Chase F is left and A right (E up, J down), found by trying them.
+- `source/tests/testtapes.py` : the three tapes run headless to a screen they should get to : all pass. Both builds compile ; not run on the board.
 
 ## The 4001's specification (branch `spec4001`)
 
@@ -66,7 +75,7 @@ Steps 1 and 2 are merged (PRs #2-#4), step 1 checked on the board. Step 3 merged
 
 ## Step 4 (done, PR #7)
 
-- `cv_keypad.c` : the PC's keys and gamepads to the two pads. A key going down latches its code and sets EF3 ; `INP 1` reads it and clears EF3 (Emma 02's behaviour). A-Z, 0-9 themselves, Return ENT, Space ON, Backspace OFF, Esc CLR, the arrows E J A F, Caps Lock the second pad ; gamepad 0 the first pad, 1 the second (the D-pad the arrows, any button ENT). `CVKeypadPress` for control.py, `CVKeypadSetArrows` for per-game arrows.
+- `cv_keypad.c` : the PC's keys and gamepads to the two pads. A key going down latches its code and sets EF3 ; `INP 1` reads it and clears EF3 (Emma 02's behaviour). A-Z, 0-9 themselves, Return ENT, Space ON, Backspace OFF, Esc CLR, the arrows E J F A (put right in step 9), Caps Lock the second pad ; gamepad 0 the first pad, 1 the second (the D-pad the arrows, any button ENT). `CVKeypadPress` for control.py, `CVKeypadSetArrows` for per-game arrows.
 - Checked on the PC : a key sets EF3 (the debugger shows it) ; the ROM's own key path with step 5.
 
 ## Step 3 (done, PR #5)

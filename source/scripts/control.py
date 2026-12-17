@@ -16,7 +16,7 @@
 #       Files on the storage (SD card) can be listed, copied, renamed and deleted, the
 #       display saved, keys pressed, and the Cybervision paused and resumed ; keys typed on
 #       its keypads, its screen shown as text, its registers and memory read and written, and
-#       it reset. The tape comes with steps 7 to 9.
+#       it reset ; the tape put in the deck and wound, and the sound recorded.
 #
 #       Run with no arguments, or -h, for the commands. Needs pyserial for the board.
 #

@@ -13,6 +13,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include "storage_module.h"
 
 #define CV_ROM_SIZE         (1024)
 #define CV_RAM_SIZE         (0x1000)                                                // $0000-$0FFF, the screen included
@@ -58,6 +59,9 @@ const char *CVTapeName(void);                                                   
 uint32_t CVTapeCount(void);                                                         // Its bytes
 uint32_t CVTapeNext(void);                                                          // The next byte to come
 uint32_t CVTapePositionMs(void);
+uint32_t CVTapeLengthMs(void);
+bool CVTapeIsLoading(void);                                                         // Fast, the motor on, bytes to come
+void CVTapeWind(int step);                                                          // To the next block (1), or back (-1)
 uint32_t CVTapeLost(void);                                                          // Bytes not read in time (real time)
 bool CVTapeKey(const char *key,char *value,int size);                               // A header line
 uint32_t CVTapePositionCycles(void);                                                // Where the deck is (machine cycles)
@@ -105,15 +109,39 @@ void CVKeypadReset(void);
 uint8_t CVKeypadRead(void);                                                         // INP 1 : the latch ; EF3 cleared
 void CVKeypadUpdate(void);                                                          // Each frame : the PC's keys, gamepads
 void CVKeypadPress(uint8_t code);                                                   // Press a code for a frame (control.py)
-void CVKeypadSetArrows(const uint8_t codes[4]);                                     // The arrows' codes : up down left right
+bool CVKeypadSetKeys(const char *keys);                                             // A tape's own keys : "4=A UP=E", "" the usual
 bool CVKeypadSecondPad(void);                                                       // Caps Lock on
 bool CVKeypadIsWaiting(void);                                                       // A key latched, not yet read (EF3)
+void CVKeypadTested(void);                                                          // The CPU has tested EF3
+bool CVKeypadIsWanted(void);                                                        // It did in the last frame
 int CVKeypadCode(char c);                                                           // A character's key code, -1 none
 
 //
 //      Typing (cv_type.c)
 //
 bool CVTypeText(const uint8_t *text,int count);                                     // false : a character has no key
+bool CVTypeBoot(const char *text);                                                  // Keys for the program, as it asks for them
+bool CVTypeIsBooting(void);
 bool CVTypeIsTyping(void);
 void CVTypeUpdate(void);                                                            // Each frame
 void CVTypeReset(void);
+
+//
+//      The settings (cv_config.c), kept in cv.cfg
+//
+typedef enum { CV_SPEED_1,CV_SPEED_2,CV_SPEED_8,CV_SPEED_UNLIMITED,CV_SPEEDS } CVSPEED;
+typedef struct {
+    CVSPEED speed;
+    bool realTime;                                                                  // The tape : real time, not fast
+    char tape[FS_MAXFILENAMESIZE+1];                                                // In the deck : "" empty
+} CVCONFIG;
+extern CVCONFIG cvConfig;
+bool CVConfigLoad(void);                                                            // false : there is no cv.cfg
+bool CVConfigSave(void);
+int CVSpeedFromName(const char *name);                                              // -1 if it isn't one
+int CVSpeedFrames(CVSPEED speed);                                                   // Frames in a 60th of a second : 0 flat out
+
+//
+//      The tape menu, and the popup (cv_tapemenu.c)
+//
+bool CVTapeMenuUpdate(void);                                                        // true if open : the machine stops

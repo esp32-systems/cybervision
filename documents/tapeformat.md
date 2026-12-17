@@ -60,7 +60,10 @@ blocks                          each : a time (4 bytes, low first : ms from the 
 
 A block is a run of bytes less than 20ms apart ; a gap starts a new one. The emulator offers a block's bytes from its time (real time) or as soon as the CPU reads the last (fast).
 
-**The header** : `title`, `source` (the recording), `length`, `voice` (the recording whose left channel is the voice, played in real time), `number` (the catalogue's), `series`, `note`, `mended` ; `keys` and `boot` (per-game key mappings, and what to press to start) come with steps 7-9.
+**The header** : `title`, `source` (the recording), `length`, `voice` (the recording whose left channel is the voice, played in real time), `number` (the catalogue's), `series`, `note`, `mended`, and :
+
+- `boot` : the keys that start it, typed by `-run` and the menu's "reset and run", each when the program asks for one : letters, digits, space (ON), `\n` (ENT), `\b` (OFF). Escape's is `1YOU\n2` : one player, initials YOU, no instructions.
+- `keys` : the game's own keys, over the usual ones : pairs of a PC key (A-Z, 0-9, `-` `,` `.` `/`, UP DOWN LEFT RIGHT SPACE) and a keypad key (A-Z, 0-9, ON, OFF, ENT, CLR), as `4=A UP=E`. Escape's bat has eight places, the left column of the pad (A F K P 7 4 1 ON, top to bottom), so its line puts them on 4 5 6 7 8 9 0 - (as Emma 02 does).
 
 ## In the emulator
 
