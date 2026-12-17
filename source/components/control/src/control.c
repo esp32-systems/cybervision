@@ -40,6 +40,9 @@
 //                                  (name in hex, empty if there is no tape)
 //      TAPE INSERT <name>          Put a .cvt in the deck (name in hex : on the storage, or a
 //                                  full path on the PC)
+//      SOUND <name> <seconds>      Record the sound played for that long (up to 30s) into a .wav
+//                                  on the storage (name in hex)
+//      SOUND                       OK <recording> : 1 until it is written
 //      TAPE EJECT, REWIND, FAST, REAL   Empty it ; rewind it ; fast mode (the default) or real time
 //
 //      The Cybervision's own commands (TYPE, SCREEN, REGS, SETREG, PEEK, POKE, RESET, the tape) come
@@ -285,6 +288,14 @@ static void _Type(void) {
     _Reply("OK");
 }
 
+static void _Sound(void) {
+    char name[FS_MAXFILENAMESIZE+1];
+    uint32_t seconds;
+    if (argumentCount < 2) { _Reply("OK");_AddText(" %d",CVSoundIsRecording());return; }
+    if (!_Name(1,name) || !_Number(2,&seconds) || seconds < 1 || seconds > 30) { _Error("arguments",0);return; }
+    if (CVSoundRecord(name,seconds)) _Reply("OK"); else _Error("no memory",0);
+}
+
 static void _Tape(void) {
     char name[FS_MAXFILENAMESIZE+1];
     if (argumentCount < 2) {
@@ -397,6 +408,7 @@ static void _Execute(void) {
     else if (strcmp(word,"TYPE") == 0) _Type();
     else if (strcmp(word,"SCREEN") == 0) _Screen();
     else if (strcmp(word,"TAPE") == 0) _Tape();
+    else if (strcmp(word,"SOUND") == 0) _Sound();
     else if (strcmp(word,"REGS") == 0) _Regs();
     else if (strcmp(word,"SETREG") == 0) _SetReg();
     else if (strcmp(word,"PEEK") == 0) _Peek();

@@ -29,6 +29,7 @@ void CVIOReset(void) {
     CVKeypadReset();
     CVTypeReset();
     CVTapeRewind();
+    CVSoundReset();
 }
 
 /**
@@ -57,6 +58,7 @@ uint8_t CVInput(int port) {
  * @param[in]  data  The byte
  */
 void CVOutput(int port,uint8_t data) {
+    if (port == 4) return;                                                          // The speaker : cv_sound.c (cv_machine.c)
     if ((outputsSeen & (1 << port)) == 0) {
         outputsSeen |= (1 << port);
         LOG("OUT %d ($%02X) at $%04X : not known",port,data,CPU_PC - 1);

@@ -9,6 +9,10 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
+//      A .wav can go in the deck too : cv_tapewav.c decodes it while it plays, adding its
+//      bytes here as it finds them (the CPU waits, if it gets ahead), and its left channel
+//      is the voice (if it is stereo).
+//
 //      The Cybervision's tape interface gives the CPU whole bytes : EF2 says one has come,
 //      INP 2 reads it and clears EF2 (documents/tapeformat.md). The deck holds a .cvt, made
 //      by source/scripts/cvtape.py : a header, then blocks of bytes, each with the time
@@ -34,6 +38,8 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
+#include <strings.h>
 #include "common_module.h"
 #include "storage_module.h"
 #include "cpu_module.h"
@@ -48,6 +54,8 @@
 static uint8_t *bytes;                                                              // The tape's bytes, in order
 static uint32_t *arrives;                                                           // When each is there (cycles)
 static uint32_t count;                                                              // How many
+static uint32_t capacity;                                                           // Room for
+static uint32_t blockMs,blockIndex,lastUs;                                          // The block being added to
 static uint32_t next;                                                               // The next to come
 static uint32_t position;                                                           // The deck's position (cycles)
 static uint8_t latch;                                                               // The byte INP 2 reads
@@ -61,10 +69,46 @@ static char tapeName[FS_MAXFILENAMESIZE+1];
  */
 void CVTapeEject(void) {
     free(bytes);free(arrives);
+    CVTapeWavStop();
     bytes = NULL;arrives = NULL;
-    count = next = position = lost = 0;
+    count = capacity = next = position = lost = 0;
     header[0] = tapeName[0] = '\0';
     CPUSetEF(CPU_EF2,false);
+}
+
+/**
+ * @brief      Make room for so many bytes.
+ */
+static bool _Grow(uint32_t want) {
+    if (want <= capacity) return true;
+    uint32_t c = capacity * 2;                                                      // Doubling, from 16K
+    if (c < want) c = want;
+    if (c < 16384) c = 16384;
+    uint8_t *b = realloc(bytes,c);
+    if (b == NULL) return false;
+    bytes = b;
+    uint32_t *a = realloc(arrives,c * sizeof(uint32_t));
+    if (a == NULL) return false;
+    arrives = a;capacity = c;
+    return true;
+}
+
+/**
+ * @brief      A byte decoded from a .wav (cv_tapewav.c) : as cvtape.py, a gap of more than
+ *             20ms starts a block, whose time is its first byte's start in ms.
+ *
+ * @param[in]  value  The byte
+ * @param[in]  endUs  When its stop bit ended (us from the recording's start)
+ */
+void CVTapeAppendByte(uint8_t value,uint32_t endUs) {
+    const uint32_t byteUs = 5084;                                                   // 10 bits at 1967 baud
+    if (count >= MAX_TAPE || !_Grow(count + 1)) return;
+    if (count == 0 || endUs - lastUs > 20000 + byteUs) {
+        blockMs = (endUs > byteUs ? endUs - byteUs : 0) / 1000;blockIndex = 0;
+    }
+    lastUs = endUs;
+    bytes[count] = value;
+    arrives[count++] = blockMs * CYCLES_PER_MS + (++blockIndex) * BYTE_CYCLES;
 }
 
 /**
@@ -76,6 +120,16 @@ void CVTapeEject(void) {
  */
 bool CVTapeInsert(const char *name) {
     CVTapeEject();
+    int n0 = strlen(name);
+    if (n0 > 4 && strcasecmp(name + n0 - 4,".wav") == 0) {                          // A recording : decoded as it plays
+        if (!CVTapeWavStart(name)) { LOG("Tape %s : not a .wav this can read",name);return false; }
+        const char *base = strrchr(name,'/');base = (base == NULL) ? name : base + 1;
+        snprintf(header,sizeof(header),"title: %s\n%s%s\n",base,CVTapeWavChannels() == 2 ? "voice: " : "",CVTapeWavChannels() == 2 ? base : "");
+        strncpy(tapeName,name,FS_MAXFILENAMESIZE);
+        LOG("Tape %s : a recording, decoding it",name);
+        CVSoundSetVoice(name);
+        return true;
+    }
     int32_t h = FSOpen((char *)name);
     if (h < 0) { LOG("Tape %s : can't open it",name);return false; }
     uint8_t *data = malloc(MAX_TAPE);
@@ -89,8 +143,7 @@ bool CVTapeInsert(const char *name) {
     if (6 + n > (uint32_t)size) { LOG("Tape %s : cut short",name);free(data);return false; }
     memcpy(header,data + 6,n < HEADER_SIZE - 1 ? n : HEADER_SIZE - 1);
     header[n < HEADER_SIZE - 1 ? n : HEADER_SIZE - 1] = '\0';
-    bytes = malloc(size);arrives = malloc(size * sizeof(uint32_t));
-    if (bytes == NULL || arrives == NULL) { free(data);CVTapeEject();return false; }
+    if (!_Grow(size)) { free(data);CVTapeEject();return false; }
     uint32_t p = 6 + n;
     while (p + 6 <= (uint32_t)size) {                                               // The blocks
         uint32_t ms = data[p] | (data[p+1] << 8) | (data[p+2] << 16) | ((uint32_t)data[p+3] << 24);
@@ -103,6 +156,7 @@ bool CVTapeInsert(const char *name) {
     }
     free(data);
     strncpy(tapeName,name,FS_MAXFILENAMESIZE);
+    CVSoundSetVoice(name);
     LOG("Tape %s : %u bytes, %u.%us",name,(unsigned)count,
         (unsigned)(count ? arrives[count-1] / CYCLES_PER_MS / 1000 : 0),(unsigned)(count ? arrives[count-1] / CYCLES_PER_MS / 100 % 10 : 0));
     return true;
@@ -145,7 +199,7 @@ void CVTapeMotor(bool on) {
  * @param[in]  cycles  Machine cycles
  */
 void CVTapeRun(int cycles) {
-    if (count == 0 || !CVMotor()) return;                                           // Empty, or stopped
+    if (tapeName[0] == '\0' || !CVMotor()) return;                                 // Empty, or stopped
     if (fast) {
         if (next < count && (cpu1802.ef & CPU_EF2) == 0) {                          // Read : the next at once
             latch = bytes[next];
@@ -184,6 +238,9 @@ uint32_t CVTapeCount(void) {
 }
 uint32_t CVTapeNext(void) {
     return next;
+}
+uint32_t CVTapePositionCycles(void) {
+    return position;
 }
 uint32_t CVTapePositionMs(void) {
     return position / CYCLES_PER_MS;

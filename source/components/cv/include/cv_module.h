@@ -60,6 +60,43 @@ uint32_t CVTapeNext(void);                                                      
 uint32_t CVTapePositionMs(void);
 uint32_t CVTapeLost(void);                                                          // Bytes not read in time (real time)
 bool CVTapeKey(const char *key,char *value,int size);                               // A header line
+uint32_t CVTapePositionCycles(void);                                                // Where the deck is (machine cycles)
+void CVTapeAppendByte(uint8_t value,uint32_t endUs);                                // A byte decoded from a .wav
+
+//
+//      A .wav in the deck, decoded as it plays (cv_tapewav.c)
+//
+bool CVTapeWavStart(const char *name);
+void CVTapeWavStop(void);
+void CVTapeWavStep(void);                                                           // Each frame : decode some more
+bool CVTapeWavIsDecoding(void);
+int CVTapeWavChannels(void);
+
+//
+//      .wav files (cv_wav.c)
+//
+typedef struct {
+    int32_t handle;
+    uint32_t rate,channels,bits,frameSize;
+    uint32_t dataStart,frames,position;                                             // Position : the next sample frame
+} CVWAV;
+bool CVWavOpen(CVWAV *w,const char *name);
+void CVWavClose(CVWAV *w);
+void CVWavSeek(CVWAV *w,uint32_t frame);
+int CVWavReadChannel(CVWAV *w,int16_t *out,int count,int channel);                  // 0 left, 1 right
+int CVWavRead(CVWAV *w,int16_t *out,int count);                                     // The left channel
+bool CVWavWrite(const char *name,const int16_t *samples,uint32_t count,uint32_t rate);  // Mono, 16 bit
+
+//
+//      The sound (cv_sound.c)
+//
+void CVSoundInitialise(void);
+void CVSoundReset(void);
+void CVSoundOut(uint8_t data,uint32_t cycle);                                       // OUT 4, at a cycle of the frame
+void CVSoundEndFrame(uint32_t cycles,uint32_t tapeFrom,uint32_t tapeTo);
+void CVSoundSetVoice(const char *tapeName);                                         // The recording its header names
+bool CVSoundRecord(const char *name,int seconds);                                   // The next seconds, into a .wav
+bool CVSoundIsRecording(void);
 
 //
 //      The keypads (cv_keypad.c)
