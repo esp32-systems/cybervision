@@ -1,0 +1,29 @@
+# *******************************************************************************************
+#
+#       Files that are made by building, or by tools, and are never committed.
+#
+# *******************************************************************************************
+
+#
+#       Build output.
+#
+build/
+#
+#       The tapes' .wav originals (78MB, from Emma 02) : kept locally, not committed.
+#       The .cvt tapes made from them are (plan, section 4).
+#
+tapes/wav/
+#
+#       Python.
+#
+__pycache__/
+*.pyc
+#
+#       Editors and operating systems.
+#
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
