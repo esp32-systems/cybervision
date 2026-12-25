@@ -185,7 +185,7 @@ The ROM itself is now understood (the Information Center's commented disassembly
 
 ### 3.9 The 3001 and 4001 (later)
 
-The 3001 is a 2001 with more RAM. The 4001, a prototype, adds a 15K ROM with BASIC, 6K of RAM, a 1K text display over the graphics, a full keyboard, tape writing and a tone output : `documents/4001.md`. Nothing can be done for it until its ROM is found ; then as a machine choice (`-machine`), after the base machine.
+The 3001 is a 2001 with more RAM. The 4001, a prototype, adds a 15K ROM with BASIC, 6K of RAM, a 1K text display shown instead of the graphics, a full keyboard, tape writing and a tone output : `documents/4001.md`. Its ROM isn't known to survive, so it would be built to the specification there, with a ROM written for it, as a machine choice (`-machine`).
 
 ## 4. The ROM and the tapes
 
@@ -207,7 +207,7 @@ Each step ends with something that can be seen and checked, and goes in as its o
 8. ***Sound and the voice*** : the beeper ; real-time mode, with the voice played from the tape's `.wav` ; `.wav` straight in the deck.
 9. ***The tape menu*** (F12), the popup (F8), `cv.cfg`, `-load`, `-run`, `-speed`, F11.
 10. ***Timing*** : cycles per frame, the tape's real speed, Escape's speed and sound checked against the video of a real machine (`hardware.md`, VID), and Emma 02's behaviour.
-11. **The documents** : README, gettingstarted, limits, hardware.md, library/*.md, scripts/*.md.
+11. ***The documents*** : README, gettingstarted, limits, hardware.md, library/*.md, scripts/*.md.
 
 ## 6. Testing
 

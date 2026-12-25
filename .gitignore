@@ -27,3 +27,8 @@ __pycache__/
 *~
 .DS_Store
 Thumbs.db
+#
+#       What the emulator writes on its storage : the menu's settings, and make run's storage.
+#
+cv.cfg
+source/runtime/storage/
