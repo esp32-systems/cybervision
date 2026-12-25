@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 25th December 2026 : version 1.0
+
+- **Version 1.0 is released.**
+
 ## 25th December 2026 : the reference design
 
 It follows `/aux/systems/common/reference.md`. The three tapes come to the same screens, and Escape's sound is the same (`../validation.md`).

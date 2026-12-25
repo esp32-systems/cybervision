@@ -1,5 +1,7 @@
 # AI status
 
+**Version 1.0 is released**, and its own files were tried on Linux, Windows (Wine) and the board, where it keeps to full speed (25th December 2026).
+
 Read this first. It is for whoever picks the project up.
 
 ## What it is
@@ -23,7 +25,7 @@ An emulator of the Cybervision 2001 for the Olimex ESP32-P4-PC, and for the PC w
 ## Working rules
 
 - **The board is shared.** Use it only when the owner says so for that time, and as `/aux/systems/board.md` says. `make compile` is always all right.
-- **Commit at the end of each stage, and push it.** It is to be https://github.com/esp32-systems/cybervision, which isn't made yet : `plans.md`. GitHub then builds each push, and makes the releases : `github.md`, which says what to check first.
+- **Commit at the end of each stage, and push it.** It is https://github.com/esp32-systems/cybervision. GitHub builds each push, and makes the releases : `github.md`, which says what to check first.
 - Build for the PC and the board, and run `tests.md`, before each commit.
 - Change a document in the same commit as what it describes. Take things out of `todo.md` when they are done.
 - No code is copied from MAME or Emma 02.
