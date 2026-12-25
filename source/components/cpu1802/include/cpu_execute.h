@@ -3,15 +3,14 @@
 //
 //      Name :      cpu_execute.h
 //      Purpose :   RCA CDP1802 CPU emulation core.
-//      Date :      17th December 2026
+//      Date :      9th December 2026
 //      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 //
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      The COMX-35 emulator's 1802. This is the emulator itself. It is included by ONE C
-//      file of the application, after defining how memory and I/O are accessed, so they
-//      are compiled inline :
+//      This is the emulator itself. It is included by ONE C file of the application, after
+//      defining how memory and I/O are accessed, so they are compiled inline :
 //
 //          #define CPU_READ(address)           ...  (address is uint16_t, gives uint8_t)
 //          #define CPU_WRITE(address,data)     ...  (address is uint16_t, data is uint8_t)
@@ -23,35 +22,27 @@
 //      Optional :
 //
 //          CPU_FETCH(address)      Reads the bytes of the instructions. Defaults to CPU_READ.
-//          CPU_PEEK(address)       Reads memory for the debugger's display, with no I/O
-//                                  side effects. Defaults to CPU_FETCH.
 //          CPU_SETQ(q)             Q has changed (SEQ, REQ) : q is the new value.
 //          CPU_ACKNOWLEDGE()       An interrupt has been taken. Defaults to clearing the
 //                                  INT line (cpu1802.interrupt).
-//          CPU_EFTEST(n)           A B1-B4 or BN1-BN4 has tested EF n (1-4) : for logging.
+//          CPU_EFTEST(n)           A B1-B4 or BN1-BN4 has tested EF n (1-4).
 //          CPU_TRAP(pc)            Checked before each instruction : if it is true (it has
 //                                  done something instead, such as changed the PC), the
 //                                  instruction is not run, and it is checked again. For
 //                                  traps in a ROM ; keep it quick.
 //
-//      This defines CPUReset() and CPUExecute(), declared in cpu_module.h, which any file
-//      can call. Cycles are machine cycles (8 clocks) : 2 an instruction, 3 for the long
-//      branches and skips ($Cx), 1 to take an interrupt. DMA is not emulated.
+//      A macro can use s->totalCycles + done, the machine cycles run by the end of this instruction's fetch.
 //
-//      With CPU_DEBUGGER defined, CPUExecute() goes through the debugger (debugger/
-//      cpu_debugger.h) : the run loop is CPUExecuteInstructions(), which stops before an
-//      instruction at a break address (cpu1802.breakAddress[]). Nothing is written into
-//      memory, so breakpoints work in ROM.
+//      This defines CPUReset(), CPURun() and CPUStep(), declared in cpu1802_module.h, which any
+//      file can call. Cycles are machine cycles (8 clocks) : 2 an instruction, 3 for the
+//      long branches and skips ($Cx), 1 to take an interrupt. DMA is not emulated.
 //
 // *******************************************************************************************
 // *******************************************************************************************
 
 #pragma once
 
-#include "cpu_module.h"
-#ifdef CPU_DEBUGGER
-#include "cpu_debugger.h"
-#endif
+#include "cpu1802_module.h"
 
 #ifndef CPU_READ
 #error "Define CPU_READ(address) before including cpu_execute.h"
@@ -68,9 +59,6 @@
 #ifndef CPU_FETCH
 #define CPU_FETCH(address)  CPU_READ(address)
 #endif
-#ifndef CPU_PEEK
-#define CPU_PEEK(address)   CPU_FETCH(address)
-#endif
 #ifndef CPU_SETQ
 #define CPU_SETQ(q)         {}
 #endif
@@ -82,9 +70,6 @@
 #endif
 #ifndef CPU_TRAP
 #define CPU_TRAP(pc)        (false)
-#endif
-#ifndef KEEPINRAM
-#define KEEPINRAM(f)        f
 #endif
 
 /**
@@ -98,7 +83,6 @@ void CPUReset(void) {
     cpu1802.ie = true;
     cpu1802.idle = false;
     if (cpu1802.q) { cpu1802.q = false;CPU_SETQ(false); }
-    cpu1802.breakHit = false;
     cpu1802.totalCycles = cpu1802.idleCycles = 0;
 }
 
@@ -112,19 +96,11 @@ void CPUReset(void) {
  * @brief      Run instructions.
  *
  * @param[in]  cycles  Machine cycles to run (it may run a few more, to finish an instruction)
- *
- * @return     Machine cycles run : fewer only after CPUStopExecution(), or (with the
- *             debugger) at a break address.
  */
-#ifdef CPU_DEBUGGER
-int KEEPINRAM(CPUExecuteInstructions)(int cycles) {
-#else
-int KEEPINRAM(CPUExecute)(int cycles) {
-#endif
+static void KEEPINRAM(_Execute)(int cycles) {
     CPU1802STATE *s = &cpu1802;
     int done = 0;
-    s->stopExecution = false;
-    while (done < cycles && !s->stopExecution) {
+    while (done < cycles) {
         if (s->interrupt && s->ie) {                                                // Interrupt : X,P to T, X=2, P=1, IE off.
             s->t = (uint8_t)((s->x << 4) | s->p);
             s->x = 2;s->p = 1;s->ie = false;
@@ -138,13 +114,7 @@ int KEEPINRAM(CPUExecute)(int cycles) {
             done = cycles;
             break;
         }
-        #ifdef CPU_DEBUGGER
-        if ((int32_t)s->r[s->p] == s->breakAddress[0] || (int32_t)s->r[s->p] == s->breakAddress[1]) {
-            s->breakHit = true;                                                     // A break address : stop before it.
-            break;
-        }
-        #endif
-        if (CPU_TRAP(s->r[s->p])) { done += 2;continue; }                         // Trapped : done instead.
+        if (CPU_TRAP(s->r[s->p])) { done += 2;continue; }                           // Trapped : done instead.
         uint8_t op = CPU_FETCH(s->r[s->p]);
         s->r[s->p]++;
         int n = op & 0x0F;
@@ -166,7 +136,7 @@ int KEEPINRAM(CPUExecute)(int cycles) {
                     case 2:  test = (s->d == 0);break;                              // BZ / BNZ
                     case 3:  test = s->df;break;                                    // BDF / BNF
                     default: test = (s->ef & (1 << ((n & 7) - 4))) != 0;            // B1-B4 / BN1-BN4
-                             CPU_EFTEST((n & 7) - 3);break;                         // EF1-EF4 tested
+                             CPU_EFTEST((n & 7) - 3);break;
                 }
                 if (n & 8) test = !test;
                 uint16_t pc = s->r[s->p];
@@ -185,8 +155,8 @@ int KEEPINRAM(CPUExecute)(int cycles) {
                     uint16_t addr = s->r[s->x];
                     CPU_OUTPUT(n,CPU_READ(addr),addr);
                     s->r[s->x]++;
-                } else if (n == 8) {                                                // $68 : not an 1802 instruction (the
-                                                                                    // 1804/5/6's prefix) : nothing.
+                } else if (n == 8) {                                                // $68 : undefined on the 1802 (the
+                    ;                                                               // 1804/5/6 prefix). It does nothing.
                 } else {                                                            // INP 1-7 : the bus to M(R(X)) and D
                     uint8_t data = CPU_INPUT(n & 7);
                     CPU_WRITE(s->r[s->x],data);
@@ -284,24 +254,13 @@ int KEEPINRAM(CPUExecute)(int cycles) {
         }
     }
     s->totalCycles += done;
-    return done;
 }
 
 #undef ADDC
 #undef SUBB
 
-#ifdef CPU_DEBUGGER
-/**
- * @brief      CPUExecute(), through the debugger.
- */
-int CPUExecute(int cycles) {
-    return DBGExecute(cycles);
+void KEEPINRAM(CPURun)(uint64_t until) {
+    if (cpu1802.totalCycles < until) _Execute((int)(until - cpu1802.totalCycles));
 }
 
-/**
- * @brief      Read memory for the debugger's display, with no I/O side effects.
- */
-uint8_t CPUPeek(uint16_t address) {
-    return CPU_PEEK(address);
-}
-#endif
+void CPUStep(void) { _Execute(1); }

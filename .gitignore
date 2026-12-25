@@ -5,14 +5,30 @@
 # *******************************************************************************************
 
 #
-#       Build output.
+#       Build output : each application's build directory (board and runtime builds), and
+#       the top level build directory the runtime executables are copied to.
 #
 build/
 #
-#       The tapes' .wav originals (78MB, from Emma 02) : kept locally, not committed.
-#       The .cvt tapes made from them are (plan, section 4).
+#       PlatformIO and ESP-IDF : PlatformIO's working directory, the sdkconfig ESP-IDF
+#       writes from sdkconfig.defaults (sdkconfig.p4 in environment/board), and the
+#       component manager's downloads and lock file. sdkconfig.defaults is the source.
 #
-tapes/wav/
+.pio/
+sdkconfig
+sdkconfig.*
+!sdkconfig.defaults
+dependencies.lock
+managed_components/
+#
+#       Compiled files, wherever they end up.
+#
+*.o
+*.a
+*.d
+*.elf
+*.map
+*.dis
 #
 #       Python.
 #
@@ -28,7 +44,22 @@ __pycache__/
 .DS_Store
 Thumbs.db
 #
-#       What the emulator writes on its storage : the menu's settings, and make run's storage.
+#       The PC version's SD card.
 #
-cv.cfg
 source/runtime/storage/
+#
+#       The ROM is not free to publish (documents/roms.md).
+#
+documents/reference/rom.bin
+#
+#       What a cartridge keeps, left where it was run.
+#
+*nvram.bin
+#
+#       The ROM, and others' documents, are not free to publish (documents/roms.md, development/sources.md).
+#
+documents/reference/
+#
+#       The PC version's SD card, with the programs.
+#
+disks/

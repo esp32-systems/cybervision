@@ -1,48 +1,37 @@
 # cybervision
 
-An emulator of the Cybervision 2001 : Montgomery Ward's home computer of 1978, made by Authorship Resource Inc. (ARI) around RCA's CDP1802. It has the 1802, 4K of RAM, the 1K ROM, the display, the two keypads, the speaker and the cassette deck with its voice, and it loads and runs the three programs known to survive as recordings : Escape, Sub-Chase and Dollarwatch.
+### Cybervision 2001 emulation on the ESP32-P4-PC board
 
-It runs on the Olimex ESP32-P4-PC board (HDMI, a USB keyboard) and on a PC (Linux or Windows, SDL3), from one source.
+This is an emulator for the Cybervision 2001, the home computer that Montgomery Ward sold in 1978. It was made by Authorship Resource Inc. around RCA's CDP1802, with two keypads, and a cassette deck that loaded its programs and talked over them. It runs on the Olimex ESP32-P4-PC (HDMI, USB keyboard and gamepads, SD card) and, with the same code, on a PC.
 
-```
-make emulators
-build/cybervision -storage tapes -run escape.cvt
-```
-
-[documents/gettingstarted.md](documents/gettingstarted.md) has the rest ; [documents/limits.md](documents/limits.md) how close it is.
+Its ROM and tapes aren't here : `documents/roms.md` says what they are, and where they go. `documents/limits.md` says how close it is to a real one.
 
 | | |
-| --- | --- |
-| **Tapes** | As bytes (`.cvt`), loaded in a second or so, or in real time with the voice ; or a `.wav` recording as it is |
-| **The tape menu** | F12, or F8 for the tapes alone : choose, wind, reset and run. Kept in `cv.cfg` |
-| **Speed** | The Cybervision's own (checked against a video of a real one, to 0.3%), 2 or 8 times it, or flat out |
-| **The debugger** | F10 : registers, code, memory, step, a breakpoint |
-| **control.py** | From the PC : type, read the screen, load tapes, look at memory, record the sound |
+| :-: | --- |
+| **Tapes** | As bytes (`.cvt`), loaded in a second or so, or in real time with the voice. Or a `.wav` recording, as it is. |
+| **The three known programs** | Escape, Sub-Chase and Dollarwatch load and run. |
+| **The timing** | Checked against a video of a real one, to 0.3%. |
+| **The menu (Print Screen)** | The tapes, winding, resetting, and the speed. |
+| **The debugger (Scroll Lock)** | The registers, code disassembled, and memory. Step, step over, run to a breakpoint, reset. |
+
+```
+make -C source/cybervision run ARGS="-run escape.cvt"         on the PC
+make -C source/cybervision upload                             on the board
+```
 
 ## Documents
 
-| | |
+| In `documents/` | |
 | --- | --- |
-| [gettingstarted.md](documents/gettingstarted.md) | Building it, running it, the keys, the tapes |
-| [limits.md](documents/limits.md) | What isn't emulated, or is a guess |
-| [hardware.md](documents/hardware.md) | The hardware, as far as it is known |
-| [tapeformat.md](documents/tapeformat.md) | The tapes : the sound, the bytes, the `.cvt` |
-| [rom.asm](documents/rom.asm) | The ROM, disassembled and commented |
-| [library/](documents/library) | The parts : [cpu1802](documents/library/cpu1802.md), [cv](documents/library/cv.md) (the machine), [cvvideo](documents/library/cvvideo.md), [control](documents/library/control.md) |
-| [scripts/](documents/scripts/README.md) | The Python scripts |
-| [4001.md](documents/4001.md) | The 4001 prototype : what it would need |
-| [cybersettes.pdf](documents/cybersettes.pdf) | The Cybersette tapes from the 1978 Wards catalogue |
-| [plan.md](documents/plan.md), [status.md](documents/status.md) | The plan, and where the work is |
+| `install.md` | Putting a ready made version on the board, or on Windows |
+| `roms.md` | The ROM it needs, and where it goes |
+| `usage.md` | How to build it and use it, the options, the tapes, the keys, and `control.py` |
+| `tapeformat.md` | The tapes : the sound, the bytes, and the `.cvt` |
+| `limits.md` | What isn't emulated, or isn't exactly |
+| `enhancements.md` | What it has that a real one doesn't |
+| `validation.md` | Programs that were tried |
+| `todo.md` | What is left to do |
+| `components/` | A page for each part |
+| `development/` | For working on it. Start with `aistatus.md` |
 
-## Files
-
-| | |
-| --- | --- |
-| roms/cybervision2001.bin | The 1K ROM |
-| roms/font4001.bin | The 4001's character ROM (ours : 7-bit ASCII, after the 2513's shapes, 8 x 6) : [documents/font4001.png](documents/font4001.png), a screen of it [documents/screen4001.jpg](documents/screen4001.jpg) |
-| tapes/*.cvt | Dollarwatch, Escape, Sub-Chase as byte tapes |
-| source/apps/cybervision | The application |
-| source/components | The parts it is made of |
-| source/runtime | What stands in for the board on the PC |
-| source/environment | The makefiles and the board's project |
-| source/tests | `testtapes.py` : loads and runs each tape |
+It is under the MIT licence (`LICENSE`), with some parts by others (`NOTICE`).

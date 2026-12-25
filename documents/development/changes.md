@@ -1,0 +1,24 @@
+# Changes
+
+Newest first.
+
+## 25th December 2026 : the reference design
+
+It follows `/aux/systems/common/reference.md`. The three tapes come to the same screens, and Escape's sound is the same (`../validation.md`).
+
+- **The ROM is a file**, in `/roms/cybervision` on the SD card, and no longer built in (`../roms.md`).
+- **The ROM, its disassembly, the tapes and the catalogue are out of the repository**, as they aren't ours to publish. They are still in the owner's copy.
+- **The shared parts** (common, display, USB, HID, keyboard, sound, storage, ROMs, network, the build, the runtime, and the debugger) are the COMX-35's.
+- **The 1802** is the COMX-35's, which was the same but for the debugger. `CPU_EFTEST` was added to it. It has the tests of both.
+- **The display is 1280 x 720**, where it was 1024 x 768. A block is 7 pixels, not 8, so there is a border.
+- **The menu** is on Print Screen, as well as F12, and has the tape list and the speed in it. F8 still opens the list.
+- **The debugger** is on Scroll Lock, where it was F10.
+- **ESC** is CLR. It closed the PC's program before, so CLR was Ctrl-Escape there. That resets it now.
+- **The settings** are in `cybervision.cfg`, where they were in `cv.cfg`.
+- **`-speed`** is a number, 1 to 16, or 0 for flat out. `-type`, `-frames`, `-screenshot`, `-dump` and `-wav` are new.
+- **A tape's name is always in the storage.** On the PC it could be a full path before.
+- **`runtests.py`** has the tests, and `control.py` is the COMX-35's, with `tape`.
+
+## 17th December 2026
+
+It was written, in eleven steps : the 1802, the machine, the keypads, `control.py`, `cvtape.py`, the deck, the sound and voice, the menu, and the timing, checked against a video of a real one.

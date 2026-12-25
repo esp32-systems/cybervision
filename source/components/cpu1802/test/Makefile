@@ -1,26 +1,22 @@
 # *******************************************************************************************
-# *******************************************************************************************
 #
-#       Name :      Makefile
-#       Purpose :   The 1802's opcode tests (harness.c), on the PC.
-#       Date :      17th December 2026
-#       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
+#       The CDP1802 emulation, checked on the PC. Needs gcc.
+#
+#       make        : runs the checks, printing each failure (20 at most) and a total.
 #
 # *******************************************************************************************
-# *******************************************************************************************
-#
-#       make        build and run them : the exit status is 0 if all pass.
-#
-BUILD = build
 
-test: $(BUILD)/harness
-	$(BUILD)/harness
+CPU = ..
 
-$(BUILD)/harness: harness.c ../include/cpu_execute.h ../include/cpu_module.h ../src/cpu_state.c ../src/cpu_disassemble.c
-	mkdir -p $(BUILD)
-	$(CC) -O2 -Wall -Werror -I../include -I../../common/include -DRUNTIME -o $@ harness.c ../src/cpu_state.c ../src/cpu_disassemble.c
+all: build/tests build/opcodes
+	./build/tests
+	./build/opcodes
+
+build/%: %.c $(CPU)/src/cpu1802.c $(CPU)/include/cpu_execute.h $(CPU)/include/cpu1802_module.h
+	mkdir -p build
+	gcc -O2 -Wall -Werror -DRUNTIME -I../../common/include -I$(CPU)/include $< $(CPU)/src/cpu1802.c -o $@
 
 clean:
-	rm -rf $(BUILD)
+	rm -rf build
 
-.PHONY: test clean
+.PHONY: all clean

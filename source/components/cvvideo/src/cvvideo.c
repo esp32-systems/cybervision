@@ -11,8 +11,8 @@
 //
 //      A cell's byte : bits 7-6 the colour, bits 5-0 its six blocks (5 4 the top right and
 //      left, 3 2 the middle, 1 0 the bottom), on black. The cell at column x (address bits
-//      0-5) and row y (bits 6-10). 128 x 96 blocks, each 8 x 8 pixels : 1024 x 768, the
-//      board's screen exactly (hardware.md, Display).
+//      0-5) and row y (bits 6-10). 128 x 96 blocks, each 7 x 7 pixels : 896 x 672, in
+//      the middle of the 1280 x 720 display, with a black border, as on a television.
 //
 //      The SN76430N makes only the sync and colour ; the blocks come from logic reading the
 //      video RAM. The picture is drawn at the end of each frame, only the cells written
@@ -28,9 +28,11 @@
 #include "display_module.h"
 #include "cvvideo_module.h"
 
-#define BLOCK_SIZE      (8)                                                         // Pixels a block, across and down
+#define BLOCK_SIZE      (7)                                                         // Pixels a block, across and down
 #define CELL_WIDTH      (2 * BLOCK_SIZE)
 #define CELL_HEIGHT     (3 * BLOCK_SIZE)
+#define LEFT            ((DSP_WIDTH - CV_CELLS_ACROSS * CELL_WIDTH) / 2)            // Of the picture, on the display
+#define TOP             ((DSP_HEIGHT - CV_CELLS_DOWN * CELL_HEIGHT) / 2)
 
 static const uint32_t colours[4] = { 0xFFFFFF,0xFFFF00,0x00FF00,0xFFC0CB };        // White, yellow, green, red (pink)
 
@@ -78,7 +80,7 @@ uint32_t CVVideoColour(int colour) {
  */
 static void _DrawCell(int x,int y,uint8_t value) {
     static const uint8_t bits[3][2] = { { 0x10,0x20 },{ 0x04,0x08 },{ 0x01,0x02 } }; // Left, right : top, middle, bottom
-    int px = x * CELL_WIDTH,py = y * CELL_HEIGHT;
+    int px = LEFT + x * CELL_WIDTH,py = TOP + y * CELL_HEIGHT;
     uint32_t ink = colours[value >> 6];
     for (int r = 0;r < 3;r++) {
         for (int c = 0;c < 2;c++) {
@@ -105,5 +107,5 @@ void CVVideoEndFrame(void) {
         }
     }
     redrawAll = anyDirty = false;
-    DSPFlush(first * CELL_HEIGHT,(last - first + 1) * CELL_HEIGHT);
+    DSPFlush(TOP + first * CELL_HEIGHT,(last - first + 1) * CELL_HEIGHT);
 }

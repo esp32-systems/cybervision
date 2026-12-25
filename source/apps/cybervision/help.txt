@@ -1,8 +1,0 @@
-  -speed <s>       1 (the Cybervision's 2.52MHz), 2 or 8 times it, or unlimited
-  -deck <d>        fast (the default : the tape's bytes as soon as they are wanted),
-                   or real (real time, with the tape's voice)
-  -load <tape>     a tape in the deck (.cvt or .wav) : the ROM loads it
-  -run <tape>      the same, and type the keys that start it (its header's boot line)
-
-  F12 the tape menu, F8 the tape popup, F10 the debugger, F11 held : warp (flat out).
-  The menu's choices are kept in cv.cfg ; the options above are used over it.

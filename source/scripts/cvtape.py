@@ -167,7 +167,7 @@ def ReadCvt(name):
 # *******************************************************************************************
 
 def RomLoad(blocks):
-    """The ROM's loader (documents/rom.asm) run over the tape's bytes : the programs it loads
+    """The ROM's loader (documents/reference/rom.asm) run over the tape's bytes : the programs it loads
        (start, end, bytes), where it stops, and any complaint."""
     stream = b"".join(b for t,b in blocks)
     p,programs = 0,[]

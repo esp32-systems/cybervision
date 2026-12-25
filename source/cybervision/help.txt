@@ -1,0 +1,18 @@
+  -run <file>         put a tape in the deck (.cvt or .wav, from the storage), and type the
+                      keys that start it
+  -load <file>        put it in the deck : the ROM loads it, as it does whatever is there
+  -deck <d>           fast (the tape's bytes as soon as they are wanted, at first), or real
+                      (real time, with the tape's voice)
+  -type <text>        type it on the keypads : \n is ENT
+  -speed <n>          run at n times the speed (1-16) ; 0, or max, is flat out
+  -frames <n>         run for n frames, then close
+  -screenshot <file>  save the display, as a PPM file on the PC, when it closes
+  -dump <file>        save the memory when it closes : the 4K of RAM, and the registers
+  -wav <file>         record the sound (16 bit mono)
+
+Print Screen (or F12) the menu, F8 the tapes, Scroll Lock the debugger, Ctrl-F12 turbo,
+F11 held as fast as it will go, Ctrl-Escape restart.
+
+Its ROM goes in roms/cybervision on the storage : see documents/roms.md.
+
+Example : cybervision -run escape.cvt

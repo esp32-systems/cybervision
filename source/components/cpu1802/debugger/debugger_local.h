@@ -2,8 +2,8 @@
 // *******************************************************************************************
 //
 //      Name :      debugger_local.h
-//      Purpose :   1802 debugger internals.
-//      Date :      17th December 2026
+//      Purpose :   CDP1802 debugger internals.
+//      Date :      13th December 2026
 //      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 //
 // *******************************************************************************************
@@ -14,19 +14,18 @@
 typedef struct _DebuggerState {
     bool running;                                                                   // Running, not stopped
     bool showing;                                                                   // The debugger screen is shown
-    uint16_t codeAddress;                                                           // Top of the disassembly
-    uint16_t dataAddress;                                                           // Start of the memory dump
+    uint32_t codeAddress;                                                           // Top of the disassembly
+    uint32_t dataAddress;                                                           // Start of the memory dump
     int32_t breakpoint;                                                             // The breakpoint (F9), -1 none
     int32_t stepBreakpoint;                                                         // Where step over stops, -1 none
 } DEBUGGERSTATE;
 
 extern DEBUGGERSTATE dbg;
-extern const char *(*dbgInfo)(void);                                                // The machine's line, or NULL
 
 //
 //      The screen : a grid of characters, drawn by screen.c, shown by platform.c.
 //
-#define GRID_WIDTH      (72)                                                        // 70, and a blank column each side.
+#define GRID_WIDTH      (68)                                                        // 66, and a blank column each side.
 #define GRID_HEIGHT     (29)                                                        // 27, and a blank row above and below.
 #define CELL_WIDTH      (6)                                                         // Character cell, in font pixels (5 x 7 font)
 #define CELL_HEIGHT     (8)
@@ -45,7 +44,10 @@ typedef struct _DebuggerCell {
 extern DBGCELL dbgGrid[GRID_HEIGHT][GRID_WIDTH];
 extern uint8_t dbgRowShift[GRID_HEIGHT];                                            // Each row moved right, in font pixels.
 extern const uint16_t dbgColours[5];                                                // 0xRGB, 4 bits each.
+extern uint8_t (*dbgPeek)(uint16_t address);                                      // The machine's (DBGSetMachine())
+extern DBGINFOFUNCTION dbgInfo;
 
+int DBGDisassemble(uint16_t address,char *buffer);                                  // Its length
 void DBGDrawScreen(void);                                                           // Fill the grid.
 
 //
