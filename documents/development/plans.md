@@ -244,6 +244,6 @@ Made (17th December 2026, asked for) :
 
 - [x] It follows `/aux/systems/common/reference.md`, on the PC, with the same screens and sound as before (25th December 2026).
 - [x] It is built for the board.
-- [ ] It runs on the board at full speed.
-- [ ] It is on GitHub, private. (Its history is clean and audited. GitHub wouldn't make another repository on 25th December 2026 : "too many, too quickly".)
-- [ ] It is released, once it has been tried on the board.
+- [x] It runs on the board at full speed.
+- [x] It is on GitHub, private.
+- [x] It is released : version 1.0, 25th December 2026.
