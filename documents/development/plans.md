@@ -185,7 +185,9 @@ The ROM itself is now understood (the Information Center's commented disassembly
 - **control.py** : type (keys), screen (the 64 x 32 cells as text : one character per block pattern and a colour map), peek, poke, regs, reset, ready (the ROM waiting on `BN3`), shot, key, sound.
 - `-headless`, `-debug`, `-load tape`, `-run tape` (load, then the header's `boot` keys).
 
-### 3.9 The 3001 and 4001 (later)
+### 3.9 The 3001 and 4001 (not wanted)
+
+Too little is known about them, and writing to tapes isn't wanted either (the owner, 25th December 2026).
 
 The 3001 is a 2001 with more RAM. The 4001, a prototype, adds a 15K ROM with BASIC, 6K of RAM, a 1K text display shown instead of the graphics, a full keyboard, tape writing and a tone output : `documents/4001.md`. Its ROM isn't known to survive, so it would be built to the specification there, with a ROM written for it, as a machine choice (`-machine`).
 
