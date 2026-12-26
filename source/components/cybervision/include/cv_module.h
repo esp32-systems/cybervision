@@ -61,6 +61,7 @@ uint32_t CVTapeCount(void);                                                     
 uint32_t CVTapeNext(void);                                                          // The next byte to come
 uint32_t CVTapePositionMs(void);
 uint32_t CVTapeLengthMs(void);
+bool CVTapeIsTurning(void);                                                         // The motor on, bytes to come
 bool CVTapeIsLoading(void);                                                         // Fast, the motor on, bytes to come
 void CVTapeWind(int step);                                                          // To the next block (1), or back (-1)
 uint32_t CVTapeLost(void);                                                          // Bytes not read in time (real time)

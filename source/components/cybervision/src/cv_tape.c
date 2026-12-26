@@ -297,6 +297,8 @@ uint32_t CVTapeLengthMs(void) {
 bool CVTapeIsLoading(void) {
     return fast && CVMotor() && next < count;
 }
+
+bool CVTapeIsTurning(void) { return CVMotor() && next < count; }                    // The same, fast or not
 uint32_t CVTapeLost(void) {
     return lost;
 }

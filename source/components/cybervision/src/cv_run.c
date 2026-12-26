@@ -17,6 +17,7 @@
 //      paused (control.py) nothing runs, but for the frames RUN asked for.
 //
 
+#include "storage_module.h"
 #include "cv_module.h"
 #include "commit.h"                                                                 // BUILD_COMMIT (made by the build)
 #include "sound_module.h"
@@ -97,6 +98,7 @@ bool CVUpdate(void) {
     if (drawNext) { drawNext = false;draw = true; }
     if (draw) { lastDrawn = now;framesDrawn++; }
     CVRunFrame(draw);
+    if (CVTapeIsTurning()) STGLoading();                                                    // Flash the LED
     if (!fast) framesRun++;
     if (framesLeft != 0) framesLeft--;
     return true;
