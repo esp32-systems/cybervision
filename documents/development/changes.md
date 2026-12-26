@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 26th December 2026 : since version 1.0
+## 26th December 2026 : version 1.1
 
 - **The board's green LED flashes while something loads.**
 - **"Load and run the tape" in the menu** runs the one that is in, and only asks for one if there is none.
