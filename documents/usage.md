@@ -84,8 +84,7 @@ Print Screen opens it over the Cybervision's picture. The machine stops while it
 | | |
 | --- | --- |
 | Reset | It starts again and the tape is rewound, so the ROM loads it |
-| Reset, and run the tape | And the keys that start it are typed |
-| Put in a tape, and run it | Choose one, and do the same with it |
+| Load and run the tape | The one that is in, or if there is none it asks for one. It resets, and types the keys that start it |
 | Tape | Choose what is in the deck, or nothing. As on a real one, reset it to load it |
 | Wind it | Left and right wind it a block at a time. Return rewinds it |
 | Tape's speed | Fast, or real time |

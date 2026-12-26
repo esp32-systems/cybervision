@@ -102,7 +102,11 @@ static void _Say(const char *format,...) {
 }
 
 static void _Reset(void) { MENClose();CVReset(); }
-static void _ResetAndRun(void) { MENClose();CVResetAndRun(); }
+static void _Browse(int k);
+static void _ResetAndRun(void) {                                                    // The tape that is in, or if there is none choose it
+    if (CVTapeName()[0] == '\0') { _Browse(0);return; }
+    MENClose();CVResetAndRun();
+}
 
 /**
  * @return     The next of some values, round from the last to the first. (The command line can give others.)
@@ -167,10 +171,9 @@ static void _BrowseTape(void) { _Browse(1); }
 
 static const ITEM items[] = {
     { "Reset",NULL,NULL,_Reset },
-    { "Reset, and run the tape",NULL,NULL,_ResetAndRun },
     { NULL,NULL,NULL,NULL },
-    { "Put in a tape, and run it",NULL,NULL,_BrowseRun },
     { "Tape",_Tape,NULL,_BrowseTape },
+    { "Load and run the tape",NULL,NULL,_ResetAndRun },
     { "Wind it",_Position,CVTapeWind,CVTapeRewind },
     { "Tape's speed",_Deck,_ChangeDeck,NULL },
     { NULL,NULL,NULL,NULL },
