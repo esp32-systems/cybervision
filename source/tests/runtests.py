@@ -25,7 +25,6 @@ import os, shutil, socket, subprocess, sys, tempfile, time, zlib
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "source", "scripts"))
-import control
 
 PROGRAM = os.path.join(ROOT, "build", "cybervision")
 DISKS = os.path.join(ROOT, "disks")
@@ -83,11 +82,11 @@ def Control():
         try:
             time.sleep(0.7)
             Check("It waits for a tape", "for a tape" in Do("ready") + Do("status"), Do("status"))
-            Do("tape", "run", "escape.cvt")
+            Do("start", "escape.cvt")
             end = time.time() + 20
-            while time.time() < end and zlib.crc32(control.Decode(Do("screen", "raw"))) != TAPES[1][3]:
+            while time.time() < end and zlib.crc32(bytes.fromhex(Do("screen", "raw").strip())) != TAPES[1][3]:
                 time.sleep(0.2)
-            Check("tape run, to CHOOSE A LEVEL", time.time() < end)
+            Check("start, to CHOOSE A LEVEL", time.time() < end)
             Do("poke", "300", "12", "34")
             Check("poke, and peek", "12 34" in Do("peek", "300", "2"), Do("peek", "300", "2"))
             Do("key", "print")
@@ -106,7 +105,7 @@ def Control():
             Do("reset")
             Do("pause")
             Do("run", "50")
-            Check("pause, and run", "paused, frame" in Do("status"), Do("status"))
+            Check("pause, and run", "Paused" in Do("status"), Do("status"))
         finally:
             emulator.terminate()
             emulator.wait()
