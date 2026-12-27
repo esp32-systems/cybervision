@@ -94,13 +94,25 @@ Under them is what the tape's header says. The choices, and the tape, are kept i
 
 ## The debugger
 
-Scroll Lock stops the 1802 and shows its registers, code and memory, with the keys at the bottom of its screen.
+Scroll Lock stops the 1802 and shows its registers, code and memory.
 
-## control.py
+| | |
+| --- | --- |
+| F5, Escape, Scroll Lock | Run |
+| F7, F8 | One instruction, or over a call |
+| F9 | A breakpoint at the top line, or none |
+| F2 | Back to where it is |
+| F1 | Restart |
+| 0-9, A-F | The code's address. With Shift, the memory's |
+| Up, Down | The memory, a screenful back or on |
+| Tab, held | The picture |
 
-`source/scripts/control.py` controls it on the board through the USB-C port, or with `-r` on the PC (started with `-control`) : tapes, typing, the screen as text, files, memory, registers, pictures and speed. With no arguments it lists its commands.
+## Controlling it from the PC
+
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
 
 ```
-python3 source/scripts/control.py -r tape run escape.cvt
-python3 source/scripts/control.py -r screen
+control.py start escape.cvt   put a tape in, and run it
+control.py screen             the picture, as text
+control.py shot               save the display, as shot.png
 ```

@@ -179,6 +179,9 @@ static bool _RunTo(uint64_t until) {
  * @param[in]  draw  Whether to draw it (what isn't drawn now is with the next that is)
  */
 void CVRunFrame(bool draw) {
+    #ifdef CPU_DEBUGGER
+    DBGNewFrame();
+    #endif
     static int due = 0;                                                             // Owed, in 60ths of a cycle
     const uint64_t start = COMClockMicroseconds();
     frames++;
