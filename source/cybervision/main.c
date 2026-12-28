@@ -25,7 +25,7 @@
 #include "cpu_debugger.h"
 #endif
 
-static ROMFILE romFiles[] = {                                                       // In /roms/cybervision
+static ROMFILE romFiles[] = {                                                       // In /cybervision/system
     { "cybervision2001.bin",CV_ROM_SIZE,NULL },
     { NULL,0,NULL }
 };
