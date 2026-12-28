@@ -8,7 +8,7 @@ The Cybervision needs one. It isn't in the repository, or built in.
 
 - If it is missing, or is the wrong size, the display says so. It starts by itself when it is there.
 - Or send it from the PC to a board that is running, even one that is waiting for it : `python3 source/scripts/control.py roms`.
-- **On the PC** the "SD card" is the `-storage` directory, so it is `roms/cybervision/` in that. If it isn't there, `build/roms/cybervision/`, beside the program, is looked in. That is where `getroms.py` puts it.
+- **On the PC** the "SD card" is the `-storage` directory, so it is `cybervision/system/` in that. If it isn't there, `build/roms/cybervision/`, beside the program, is looked in. That is where `getroms.py` puts it.
 
 ## What is needed
 
