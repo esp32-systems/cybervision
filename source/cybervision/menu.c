@@ -95,7 +95,7 @@ static bool drawBox = true;                                                     
  */
 static void _StartAtHome(void) {
     FSOBJECTINFO info;
-    if (strcmp(directory,"/") == 0 && FSStatus("/cybervision",&info) >= 0 && info.isDirectory) strcpy(directory,"/cybervision");
+    if (strcmp(directory,"/") == 0 && FSStatus("/software/cybervision",&info) >= 0 && info.isDirectory) strcpy(directory,"/software/cybervision");
 }
 
 // *******************************************************************************************

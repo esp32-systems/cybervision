@@ -24,7 +24,7 @@ ROMS = "cybervision"
 HAS = "try sound regs type menu"
 PARTS = [("CDP1802","the CPU and the tape"),("Video","making the picture"),("Others","the sound and the keypads")]
 REGISTERS = ["R{0:X}".format(i) for i in range(16)] + ["D","DF","P","X","T","IE","Q","EF"]
-START_DIRECTORY = "/cybervision"
+START_DIRECTORY = "/software/cybervision"
 TYPING = None
 
 #

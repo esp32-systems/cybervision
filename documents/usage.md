@@ -90,7 +90,7 @@ Print Screen opens it over the Cybervision's picture. The machine stops while it
 | Tape's speed | Fast, or real time |
 | Speed | The Cybervision's |
 
-Under them is what the tape's header says. The choices, and the tape, are kept in `cybervision.cfg` (in `/cybervision` on the SD card). Options on the command line are used after them.
+Under them is what the tape's header says. The choices, and the tape, are kept in `cybervision.cfg` (in `/software/cybervision` on the SD card). Options on the command line are used after them.
 
 ## The debugger
 

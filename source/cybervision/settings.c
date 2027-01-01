@@ -24,7 +24,7 @@
 #ifdef RUNTIME
 #define FILE_NAME       "/cybervision.cfg"
 #else
-#define FILE_NAME       "/cybervision/cybervision.cfg"                                            // The rest of the card is for other things.
+#define FILE_NAME       "/software/cybervision/cybervision.cfg"                     // The rest of the card is for other things.
 #endif
 #define FILE_SIZE       (1024)                                                      // The most that is read
 
@@ -75,7 +75,7 @@ bool SETSave(void) {
     for (int i = 0;i < SETTINGS;i++) size += snprintf(data + size,sizeof(data) - size,"%s %d\n",settings[i].name,settings[i].get());
     if (CVTapeName()[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"tape %s\n",CVTapeName());
     #ifndef RUNTIME
-    if (STGIsAvailable()) FSCreateDirectory("/cybervision");
+    if (STGIsAvailable()) FSCreateDirectory("/software"),FSCreateDirectory("/software/cybervision");
     #endif
     int32_t h = STGIsAvailable() ? FSOpenMode(FILE_NAME,FSMODE_WRITE | FSMODE_CREATE) : -1;
     if (h < 0) return false;
