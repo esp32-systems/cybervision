@@ -17,7 +17,6 @@
 #define MEN_ROWS        (20)
 
 void MENOpen(void);
-void MENOpenTapes(void);                                                            // At its list of them
 void MENClose(void);
 bool MENIsOpen(void);                                                               // The Cybervision is stopped.
 bool MENUpdate(void);                                                               // Call it all the time : true if it is open

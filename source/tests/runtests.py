@@ -92,15 +92,15 @@ def Control():
             Do("key", "print")
             menu = Do("menu")
             Check("Print Screen opens the menu", "Cybervision 2001" in menu and "escape.cvt" in menu, menu)
-            Do("key", "down", "down", "down", "down", "return")
+            Do("key", "down", "down", "down", "down", "down", "return")
             Do("key", "left", "return", "print")                                # Its speed : real time. Shut
             Check("and shuts it", "shut" in Do("menu"), Do("menu"))
             cfg = os.path.join(tmp, "cybervision.cfg")
             text = open(cfg).read() if os.path.exists(cfg) else ""
             Check("The settings are kept", "tape" in text and "escape.cvt" in text, text)
-            Do("key", "f8")
+            Do("key", "print", "down", "down", "down", "return")
             menu = Do("menu")
-            Check("F8 lists the tapes", "and run it" in menu and "escape.cvt" in menu, menu)
+            Check("Put in a tape, and run it, lists the tapes", "and run it" in menu and "escape.cvt" in menu, menu)
             Do("key", "esc", "esc")
             Do("reset")
             Do("pause")

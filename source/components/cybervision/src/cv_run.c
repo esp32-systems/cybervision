@@ -10,7 +10,7 @@
 // *******************************************************************************************
 //
 //      A frame is a 60th of a second. The next is due when it should be from the first, so it doesn't drift.
-//      A tape in fast mode is loaded flat out, and so are its boot keys typed. So it is while F11 is held.
+//      A tape in fast mode is loaded flat out, and so are its boot keys typed.
 //
 //      One that is late is still run, but isn't drawn, though 10 a second always are. If it is very late
 //      it starts again from now. Faster than real, only as many are drawn as can be seen. While it is
@@ -70,7 +70,7 @@ uint32_t CVFramesLeft(void) { return framesLeft; }
 uint32_t CVGetFramesDrawn(void) { return framesDrawn; }
 void CVDrawNextFrame(void) { drawNext = true; }
 bool CVIsRunningFast(void) {
-    return speed == 0 || KBDIsUSBKeyDown(KEY_F11) || CVTapeIsLoading() || (CVTypeIsBooting() && CVTapeIsFast());
+    return speed == 0 || CVTapeIsLoading() || (CVTypeIsBooting() && CVTapeIsFast());
 }
 const char *CVBuildCommit(void) { return BUILD_COMMIT; }
 

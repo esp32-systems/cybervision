@@ -17,11 +17,11 @@
 //          Left, right                     Change it
 //          Print Screen, or Escape         Close it
 //
-//      F8 opens it at the list of tapes. Under the settings is what the tape's header says : its title, a note,
+//      Under the settings is what the tape's header says : its title, a note,
 //      and the keys that start it.
 //
 //      Keys come from the keyboard's handler, and the Cybervision doesn't see one that closed it until it
-//      has gone up. F12 is the same as Print Screen. Its font is common's.
+//      has gone up. Its font is common's.
 //      The commit the emulator was built from (commit.cmake) is in the frame, bottom right.
 //
 
@@ -184,6 +184,7 @@ static const ITEM items[] = {
     { NULL,NULL,NULL,NULL },
     { "Tape",_Tape,NULL,_BrowseTape },
     { "Load and run the tape",NULL,NULL,_ResetAndRun },
+    { "Put in a tape, and run it",NULL,NULL,_BrowseRun },
     { "Wind it",_Position,CVTapeWind,CVTapeRewind },
     { "Tape's speed",_Deck,_ChangeDeck,NULL },
     { NULL,NULL,NULL,NULL },
@@ -423,11 +424,6 @@ void MENOpen(void) {
     SNDMute(true);
 }
 
-void MENOpenTapes(void) {
-    MENOpen();
-    if (open) _BrowseRun();
-}
-
 void MENClose(void) {
     if (!open) return;
     open = false;
@@ -494,11 +490,10 @@ static void _BrowseKey(uint8_t code) {
  * @return     true if it was for the menu.
  */
 bool MENKey(uint8_t code) {
-    if (code == KEY_SYSRQ || code == KEY_F12) {
+    if (code == KEY_SYSRQ) {
         if (open) MENClose(); else MENOpen();
         return true;
     }
-    if (code == KEY_F8 && !open) { MENOpenTapes();return true; }
     if (!open) return false;
     const ITEM *item = &items[selected];
     int direction = (code == KEY_LEFT) ? -1 : 1;

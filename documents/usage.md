@@ -52,11 +52,9 @@ A tape's name is its name in the storage.
 
 | Key | |
 | --- | --- |
-| **Print Screen**, F12 | The menu |
-| **F8** | Its list of tapes |
+| **Print Screen** | The menu |
 | **Scroll Lock** | The debugger |
 | **Ctrl-F12** | Turbo, on or off |
-| **F11**, held | As fast as it will go |
 | **Ctrl-Escape** | Reset |
 
 A tape can have its own keys over these (`keys` in its header). The first gamepad is the left keypad, and the second the right : its directions are the arrows, and its buttons ENT.

@@ -9,13 +9,12 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      Print Screen, F12       The menu
-//      F8                      Its list of tapes
+//      Print Screen            The menu
 //      Ctrl-Escape             Reset, clearing the memory
 //      Ctrl-F12                Turbo, on or off : as fast as it will go
 //
-//      F11, held, is as fast as it will go (cv_run.c). The keyboard gives each key here as it goes down. The Cybervision's keys are read by the
-//      machine (cv_keypad.c), as is the gamepad. Scroll Lock is the debugger's.
+//      The keyboard gives each key here as it goes down. The Cybervision's keys are read by the machine
+//      (cv_keypad.c), as is the gamepad. Scroll Lock is the debugger's.
 //
 
 #include "cybervision.h"

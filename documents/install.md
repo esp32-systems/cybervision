@@ -102,6 +102,6 @@ If the window lists ROMs instead of starting, those files are missing or are the
 
 ### Using tapes
 
-Copy tapes (`.cvt` or `.wav`) into a folder called `cybervision` on the SD card, or in the folder with the program. Press F8, and pick one.
+Copy tapes (`.cvt` or `.wav`) into a folder called `cybervision` on the SD card, or in the folder with the program. Press Print Screen, choose "Put in a tape, and run it", and pick one.
 
 `usage.md` describes the menu, the keys and the other options.
