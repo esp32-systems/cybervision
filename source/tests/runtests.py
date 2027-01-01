@@ -89,16 +89,16 @@ def Control():
             Check("start, to CHOOSE A LEVEL", time.time() < end)
             Do("poke", "300", "12", "34")
             Check("poke, and peek", "12 34" in Do("peek", "300", "2"), Do("peek", "300", "2"))
-            Do("key", "print")
+            Do("key", "ctrl+f11")
             menu = Do("menu")
-            Check("Print Screen opens the menu", "Cybervision 2001" in menu and "escape.cvt" in menu, menu)
+            Check("Ctrl-F11 opens the menu", "Cybervision 2001" in menu and "escape.cvt" in menu, menu)
             Do("key", "down", "down", "down", "down", "down", "return")
-            Do("key", "left", "return", "print")                                # Its speed : real time. Shut
+            Do("key", "left", "return", "ctrl+f11")                                # Its speed : real time. Shut
             Check("and shuts it", "shut" in Do("menu"), Do("menu"))
             cfg = os.path.join(tmp, "cybervision.cfg")
             text = open(cfg).read() if os.path.exists(cfg) else ""
             Check("The settings are kept", "tape" in text and "escape.cvt" in text, text)
-            Do("key", "print", "down", "down", "down", "return")
+            Do("key", "ctrl+f11", "down", "down", "down", "return")
             menu = Do("menu")
             Check("Put in a tape, and run it, lists the tapes", "and run it" in menu and "escape.cvt" in menu, menu)
             Do("key", "esc", "esc")

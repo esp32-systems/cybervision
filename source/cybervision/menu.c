@@ -9,13 +9,13 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      Print Screen opens it, over the Cybervision's display, and the Cybervision stops (and is
+//      Ctrl-F11 opens it, over the Cybervision's display, and the Cybervision stops (and is
 //      silent) while it is open.
 //
 //          Up, down                        Move
 //          Return                          Do what is chosen, or change it
 //          Left, right                     Change it
-//          Print Screen, or Escape         Close it
+//          Ctrl-F11, or Escape         Close it
 //
 //      Under the settings is what the tape's header says : its title, a note,
 //      and the keys that start it.
@@ -442,7 +442,7 @@ int MENGetSelected(void) { return FIRST_ROW + (browsing ? entry - top : selected
  * @return     true if it was for the menu.
  */
 bool MENKey(uint8_t code) {
-    if (code == KEY_SYSRQ) {
+    if (code == KEY_MENU) {
         if (open) MENClose(); else MENOpen();
         return true;
     }

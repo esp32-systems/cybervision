@@ -11,7 +11,7 @@ Its ROM and tapes aren't here : `documents/roms.md` says what they are, and wher
 | **Tapes** | As bytes (`.cvt`), loaded in a second or so, or in real time with the voice. Or a `.wav` recording, as it is. |
 | **The three known programs** | Escape, Sub-Chase and Dollarwatch load and run. |
 | **The timing** | Checked against a video of a real one, to 0.3%. |
-| **The menu (Print Screen)** | The tapes, winding, resetting, and the speed. |
+| **The menu (Ctrl-F11)** | The tapes, winding, resetting, and the speed. |
 | **The debugger (Scroll Lock)** | The registers, code disassembled, and memory. Step, step over, run to a breakpoint, reset. |
 
 ```

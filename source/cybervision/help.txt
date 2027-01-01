@@ -10,8 +10,8 @@
   -dump <file>        save the memory when it closes : the 4K of RAM, and the registers
   -wav <file>         record the sound (16 bit mono)
 
-Print Screen (or F12) the menu, F8 the tapes, Scroll Lock the debugger, Ctrl-F12 turbo,
-F11 held as fast as it will go, Ctrl-Escape restart.
+Ctrl-F11 the menu, Scroll Lock the debugger, Ctrl-F12 turbo,
+Ctrl-Escape restart.
 
 Its ROM goes in roms/cybervision on the storage : see documents/roms.md.
 
