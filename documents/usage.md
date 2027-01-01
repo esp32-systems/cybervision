@@ -21,6 +21,8 @@ It needs its ROM : `roms.md`.
 
 | Option | |
 | --- | --- |
+| `<file>` | Start this file, from anywhere on the PC. It can be before or after the options |
+| `-start <file>` | Start one that is on the storage |
 | `-run <tape>` | Put a tape in the deck, and type the keys that start it |
 | `-load <tape>` | Put it in. The ROM loads it, and the rest is yours |
 | `-deck fast` or `real` | Fast, or real time with the voice |
