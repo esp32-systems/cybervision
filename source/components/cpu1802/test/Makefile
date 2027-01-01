@@ -14,7 +14,7 @@ all: build/tests build/opcodes
 
 build/%: %.c $(CPU)/src/cpu1802.c $(CPU)/include/cpu_execute.h $(CPU)/include/cpu1802_module.h
 	mkdir -p build
-	gcc -O2 -Wall -Werror -DRUNTIME -I../../common/include -I$(CPU)/include $< $(CPU)/src/cpu1802.c -o $@
+	gcc -O2 -Wall -Werror -DRUNTIME -I../../../shared/systems/common/include -I$(CPU)/include $< $(CPU)/src/cpu1802.c -o $@
 
 clean:
 	rm -rf build
