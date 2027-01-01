@@ -92,7 +92,7 @@ The COMX's 1802, which already runs the COMX's BASIC and games :
 
 - `cpu_execute.h` included by `cv_machine.c` after `CPU_READ`, `CPU_WRITE`, `CPU_FETCH`, `CPU_INPUT`, `CPU_OUTPUT`, `CPU_SETQ`, `CPU_TRAP`, `CPU_POINTER`.
 - Timing in machine cycles (2 an instruction, 3 for the long branches and skips). `IDL` waits for an interrupt or DMA ; the Cybervision may have neither (section 3.7), so an `IDL` with nothing to wake it is a stop, shown by the debugger.
-- **Testing** : it has run the COMX's ROM and games, which is a good test but not a complete one. Added here : a table of every opcode's result against the data sheet (`documents/1802.pdf` in the COMX), in `source/components/cpu1802/test`, run by `make`. Read again for the flags of `ADC` / `SDB` / `SMB` and `SHRC` / `SHLC`, which the Cybervision's games may use more than BASIC does.
+- **Testing** : it has run the COMX's ROM and games, which is a good test but not a complete one. Added here : a table of every opcode's result against the data sheet (`documents/1802.pdf` in the COMX), in `source/shared/parts/1802/test`, run by `make`. Read again for the flags of `ADC` / `SDB` / `SMB` and `SHRC` / `SHLC`, which the Cybervision's games may use more than BASIC does.
 - The DMA and interrupt inputs are kept (the COMX's display used them) though this machine may not need them.
 
 ### 3.2 The memory map and reset (cv_machine.c)

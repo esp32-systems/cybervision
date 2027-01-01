@@ -15,7 +15,7 @@ An emulator of the Cybervision 2001 for the Olimex ESP32-P4-PC, and for the PC w
 | `source/cybervision` | The application : options, the ROM, keys, menu, settings |
 | `source/components/cybervision` | The machine : `components/cybervision.md` has its files |
 | `source/components/cvvideo` | Its display |
-| `source/components/cpu1802` | The CPU, and its debugger |
+| `source/shared/parts/1802` | The CPU, and its debugger |
 | The other components | The COMX-35 emulator's |
 | `source/scripts/cvtape.py` | Makes a `.cvt` from a recording |
 | `hardware.md` | What is known of a real one, and from where |

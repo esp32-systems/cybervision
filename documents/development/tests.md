@@ -2,7 +2,7 @@
 
 ```
 make -C source/cybervision emulator
-make -C source/components/cpu1802/test
+make -C source/shared/parts/1802/test
 python3 source/tests/runtests.py
 ```
 
